@@ -1,0 +1,3999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Compact Flow Creator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leader-line/1.0.7/leader-line.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <style>
+    /* CSS Variables for consistent theming - Mild Colors */
+    :root {
+      --brand-primary: #528BDE;
+      /* A soft, professional blue */
+      --brand-secondary: #7F8C8D;
+      /* A muted slate grey */
+      --success: #6ACC74;
+      /* A gentle green for positive actions */
+      --danger: #E76C6C;
+      /* A soft red for warnings/deletions */
+      --warning: #F9BF51;
+      /* A warm orange for attention */
+      --info: #85C1E9;
+      /* A lighter blue for info */
+
+      --bg-light: #FDFEFE;
+      /* Very light background for canvas */
+      --bg-canvas-grid: #EAEFF5;
+      /* Subtle grid color */
+      --bg-sidebar: #FFFFFF;
+      /* White background for sidebar */
+      --bg-modal: #FFFFFF;
+      /* White background for modals */
+      --bg-dropdown-item: #FBFDFE;
+      /* Very light grey for dropdown items */
+
+      --text-dark: #34495E;
+      /* Darker text for readability */
+      --text-medium: #7F8C8D;
+      /* Medium text for labels/hints */
+      --text-light: #B8C2CC;
+      /* Light text for disabled states */
+
+      --border-color-light: #E0E6EB;
+      /* Light border for subtle separation */
+      --border-color-medium: #CBD2D9;
+      /* Medium border for inputs/dividers */
+      --border-color-dark: #AAB7C4;
+      /* Darker border for accents */
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      /* Smaller shadows */
+      --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.15);
+
+      --border-radius-sm: 5px;
+      /* More compact */
+      --border-radius-md: 8px;
+      /* More compact */
+      --border-radius-lg: 15px;
+      /* More compact */
+
+      /* Flowchart Box Specific Colors (Mild Tones) */
+      --flowchart-box-default-bg: #EAF7FD;
+      /* Soft Sky Blue */
+      --flowchart-box-default-border: #91CDED;
+      /* Medium Sky Blue */
+      --flowchart-box-operation-bg: #F4EEF9;
+      /* Soft Lavender */
+      --flowchart-box-operation-border: #AE93D0;
+      /* Medium Lavender */
+      --flowchart-box-question-bg: #FFF9ED;
+      /* Soft Peach */
+      --flowchart-box-question-border: #F7D79C;
+      /* Medium Peach */
+      --flowchart-box-yes-bg: #EDFCF0;
+      /* Soft Mint Green */
+      --flowchart-box-yes-border: #A3D8A9;
+      /* Medium Mint Green */
+      --flowchart-box-no-bg: #FDF0EE;
+      /* Soft Rose Red */
+      --flowchart-box-no-border: #E8A8A1;
+      /* Medium Rose Red */
+
+      /* New: Custom Box Types */
+      --flowchart-box-customText-bg: #FFFFDE;
+      /* Soft Yellow */
+      --flowchart-box-customText-border: #FDD853;
+      /* Medium Yellow */
+    }
+
+    /* Global Reset and Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* Faster global transition for snappier effects */
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      font-size: 14px;
+      /* Base font size for compactness */
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color-medium) var(--border-color-light);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      /* Smaller scrollbars */
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--border-color-light);
+      border-radius: var(--border-radius-sm);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--border-color-dark);
+    }
+
+    /* Main Container Layout */
+    .main-container {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Toolbox Sidebar */
+    .toolbox-sidebar {
+      width: 170px;
+      /* VERY SUPER SMALLER width */
+      background-color: var(--bg-sidebar);
+      padding: 15px 10px;
+      /* Adjusted padding */
+      border-right: 1px solid var(--border-color-light);
+      overflow-y: auto;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      /* Smoother transition */
+    }
+
+    .toolbox-sidebar h3,
+    .control-panel h4 {
+      font-size: 1em;
+      /* Smaller heading */
+      color: var(--text-dark);
+      margin-bottom: 15px;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Dropdown tool item styling */
+    .dropdown-tool-item {
+      margin: 12px 0;
+      /* More vertical spacing */
+      width: 100%;
+      text-align: center;
+      border: 1px solid var(--border-color-light);
+      background-color: var(--bg-dropdown-item);
+      border-radius: var(--border-radius-sm);
+      padding: 12px 8px;
+      /* Reduced padding */
+      cursor: default;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+    }
+
+    .dropdown-tool-item[draggable="true"] {
+      cursor: grab;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(82, 139, 222, 0.25);
+    }
+
+    .dropdown-tool-item:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px) scale(1.01);
+      border-color: var(--brand-primary);
+    }
+
+    .dropdown-tool-item label {
+      display: block;
+      font-size: 0.8em;
+      /* Reduced font size */
+      margin-bottom: 8px;
+      color: var(--text-medium);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    /* Custom Combobox Styling */
+    .custom-combobox-container {
+      position: relative;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    .custom-combobox-input {
+      width: 100%;
+      padding: 8px 10px;
+      /* Reduced padding */
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      font-size: 0.8em;
+      /* Reduced font size */
+      background-color: var(--bg-sidebar);
+      color: var(--text-dark);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: text;
+    }
+
+    .custom-combobox-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(82, 139, 222, 0.2);
+    }
+
+    .custom-combobox-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      max-height: 150px;
+      /* Reduced max-height */
+      overflow-y: auto;
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(5px);
+      transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .custom-combobox-results.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .custom-combobox-item {
+      padding: 8px 10px;
+      /* Reduced padding */
+      font-size: 0.78em;
+      /* Reduced font size */
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+      border-bottom: 1px solid var(--border-color-light);
+    }
+
+    .custom-combobox-item:last-child {
+      border-bottom: none;
+    }
+
+    .custom-combobox-item:hover {
+      background-color: var(--brand-primary);
+      color: white;
+    }
+
+    /* Control Panel Styling */
+    .control-panel {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-color-light);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      /* Reduced gap */
+    }
+
+    .control-panel h4 {
+      font-size: 0.95em;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .control-select,
+    .control-button,
+    .control-input {
+      width: 100%;
+      padding: 10px 12px;
+      /* Reduced padding */
+      border: none;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.85em;
+      /* Reduced font size */
+      cursor: pointer;
+      color: white;
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      /* Reduced gap */
+    }
+
+    .control-input {
+      background-color: var(--bg-sidebar);
+      color: var(--text-dark);
+      border: 1px solid var(--border-color-medium);
+      text-align: left;
+    }
+
+    .control-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(82, 139, 222, 0.2);
+    }
+
+    .control-select {
+      color: var(--text-dark);
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-color-medium);
+      appearance: none;
+      background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%237F8C8D%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.6-6.4H18.9c-5%200-9.6%202-13.6%206.4-4%204-6.4%209.6-6.4%2013.6s2.4%209.6%206.4%2013.6l128%20128c4%204%209.6%206.4%2013.6%206.4s9.6-2.4%2013.6-6.4l128-128c4-4%206.4-9.6%206.4-13.6S291%2073.4%20287%2069.4z%22%2F%3E%3C%2Fsvg%3E');
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 8px auto;
+    }
+
+    .control-select:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(82, 139, 222, 0.2);
+    }
+
+    .control-panel .option-item-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .control-panel .option-item-group label {
+      text-align: left;
+      margin-bottom: 0;
+    }
+
+    .control-panel .color-input-picker {
+      width: 100%;
+      height: 30px;
+    }
+
+
+    /* Specific Button Colors & Animations */
+    #toggle-connection-mode {
+      background-color: var(--info);
+    }
+
+    #toggle-connection-mode:hover {
+      background-color: #79B8DF;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    #toggle-connection-mode.active-mode {
+      background-color: var(--danger);
+      animation: pulseRed 1.5s infinite ease-in-out;
+    }
+
+    #toggle-connection-mode.active-mode:hover {
+      background-color: #D35E5E;
+      animation: none;
+    }
+
+    @keyframes pulseRed {
+      0% {
+        box-shadow: 0 0 0 0 rgba(231, 108, 108, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 8px rgba(231, 108, 108, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(231, 108, 108, 0);
+      }
+    }
+
+
+    #update-connection {
+      background-color: var(--brand-primary);
+    }
+
+    #update-connection:hover {
+      background-color: #4A7ECF;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    #delete-connection,
+    #clear-all-connections {
+      /* Added clear all connections */
+      background-color: var(--warning);
+    }
+
+    #delete-connection:hover,
+    #clear-all-connections:hover {
+      background-color: #E6AC45;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    #create-new-map-button,
+    #load-map-button,
+    #load-ai-map-button {
+      background-color: var(--brand-primary);
+    }
+
+    #create-new-map-button:hover,
+    #load-map-button:hover,
+    #load-ai-map-button:hover {
+      background-color: #4A7ECF;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    #save-map-button {
+      background-color: var(--success);
+    }
+
+    #save-map-button:hover {
+      background-color: #5BA864;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    #addNewOperationButton,
+    #addNewQuestionButton,
+    #addNewCustomTextButton {
+      /* Added custom text button */
+      background-color: var(--brand-secondary);
+      margin-top: 10px;
+      /* Reduced margin */
+    }
+
+    #addNewOperationButton:hover,
+    #addNewQuestionButton:hover,
+    #addNewCustomTextButton:hover {
+      background-color: #6C7A89;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+
+    .zoom-controls {
+      display: flex;
+      /* Changed to row */
+      flex-direction: row;
+      justify-content: space-between;
+      /* Side-by-side */
+      gap: 6px;
+      /* Reduced gap */
+      width: 100%;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .zoom-control-button {
+      flex-grow: 1;
+      /* Occupy available space */
+      padding: 8px 10px;
+      /* Reduced padding */
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      font-size: 1em;
+      /* Smaller font size for icon, content is just icon */
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      background-color: var(--bg-sidebar);
+      color: var(--text-dark);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-control-button:hover {
+      background-color: var(--brand-primary);
+      color: white;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px) scale(1.01);
+    }
+
+    hr {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid var(--border-color-light);
+      margin: 20px 0;
+    }
+
+    .control-panel label {
+      font-size: 0.8em;
+      color: var(--text-medium);
+      text-align: center;
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 3px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    /* Canvas Viewport and Content */
+    .canvas-viewport {
+      flex: 1;
+      position: relative;
+      background-color: var(--bg-light);
+      background-image:
+        linear-gradient(var(--bg-canvas-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-canvas-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      /* Default, will be updated by JS */
+      overflow: auto;
+      border-left: 1px solid var(--border-color-light);
+    }
+
+    .canvas-content-area {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2500px;
+      height: 2500px;
+      transform-origin: top left;
+      transition: transform 0.15s ease-out;
+    }
+   
+    /* Flowchart Box Styling */
+    .flowchart-box {
+      position: absolute;
+      padding: 6px;
+      /* Reduced padding */
+      border: 2px solid var(--flowchart-box-default-border);
+      /* Default border color, overridden by saved data */
+      background: var(--flowchart-box-default-bg);
+      /* Default background, overridden by saved data */
+      cursor: grab;
+      resize: both;
+      overflow: hidden;
+      min-width: 80px;
+      /* Reduced min-width */
+      min-height: 50px;
+      /* Reduced min-height */
+      border-radius: var(--border-radius-sm);
+      /* Default, overridden by saved data */
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.8em;
+      /* Reduced font size */
+      transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out, background-color 0.2s ease-out, border-radius 0.2s ease-out;
+      color: var(--text-dark);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .flowchart-box.locked-box {
+      resize: none;
+      cursor: default !important;
+      opacity: 0.8;
+      box-shadow: none;
+      /* No shadow when locked */
+    }
+
+    .flowchart-box.locked-box:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .flowchart-box:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+      border-color: var(--brand-primary);
+    }
+
+    .flowchart-box:active {
+      cursor: grabbing;
+      box-shadow: var(--shadow-sm);
+      transform: translateY(0);
+    }
+
+    .flowchart-box.box-selected-highlight {
+      border: 3px solid var(--success);
+      box-shadow: 0 0 0 4px rgba(106, 204, 116, 0.4), var(--shadow-md);
+      animation: pulseHighlight 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulseHighlight {
+      0% {
+        box-shadow: 0 0 0 4px rgba(106, 204, 116, 0.4), var(--shadow-md);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(106, 204, 116, 0.6), var(--shadow-md);
+      }
+
+      100% {
+        box-shadow: 0 0 0 4px rgba(106, 204, 116, 0.4), var(--shadow-md);
+      }
+    }
+
+
+    /* Specific Box Types */
+    .flowchart-box.box-type-allOperations {
+      background-color: var(--flowchart-box-operation-bg);
+      border-color: var(--flowchart-box-operation-border);
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 8px;
+      /* Reduced padding */
+      text-align: left;
+    }
+
+    .flowchart-box.box-type-questions {
+      background-color: var(--flowchart-box-question-bg);
+      border-color: var(--flowchart-box-question-border);
+      width: 120px;
+      /* Smaller diamond */
+      height: 120px;
+      border-radius: 0;
+      transform: rotate(45deg);
+      padding: 0;
+    }
+
+    .flowchart-box.box-type-yesNo[style*="background-color: var(--flowchart-box-yes-bg)"] {
+      border-color: var(--flowchart-box-yes-border);
+    }
+
+    .flowchart-box.box-type-yesNo[style*="background-color: var(--flowchart-box-no-bg)"] {
+      border-color: var(--flowchart-box-no-border);
+    }
+
+    .flowchart-box.box-type-customText {
+      /* New box type for annotations */
+      background-color: var(--flowchart-box-customText-bg);
+      border-color: var(--flowchart-box-customText-border);
+      cursor: text;
+      /* Allow text cursor for editable text */
+      text-align: left;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 8px;
+      /* Standard padding for text boxes */
+      border-style: dashed;
+      /* Default dashed for annotations */
+    }
+
+
+    /* Options Menu CONTAINER - Now detached */
+    .box-options-container {
+      position: absolute;
+      /* Positioned relative to canvas-content-area */
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      pointer-events: none;
+      /* Allow mouse events to pass through unless hovered directly */
+    }
+
+    .box-options-container.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      /* Enable mouse events when visible */
+    }
+
+    .three-dots-icon {
+      cursor: pointer;
+      font-size: 1.2em;
+      color: var(--text-medium);
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: var(--border-radius-sm);
+      padding: 2px 6px;
+      /* Reduced padding */
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow-sm);
+      pointer-events: auto;
+      /* Always clickable */
+    }
+
+    .three-dots-icon:hover {
+      background-color: rgba(255, 255, 255, 1);
+      color: var(--text-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transform: scale(1.1);
+    }
+
+    .options-dropdown-menu {
+      position: absolute;
+      top: 10px;
+      /* Position relative to .box-options-container */
+      right: 0;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--border-radius-md);
+      padding: 10px;
+      /* Reduced padding */
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      /* Reduced gap */
+      min-width: 140px;
+      max-width: 220px;
+      /* Slightly increased min-width for new controls */
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-5px);
+      transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: auto;
+      /* Make dropdown clickable */
+    }
+
+    /* JavaScript will add 'visible' class to .box-options-container
+       and then dynamically toggle visibility of .options-dropdown-menu on icon click */
+    .box-options-container.visible .options-dropdown-menu.show-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+
+    .option-item-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      /* Ensure full width */
+    }
+
+    .option-item-group.vertical {
+      /* New style for stacking inputs/labels */
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+
+    .option-label {
+      font-size: 0.75em;
+      color: var(--text-medium);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* NEW: Number Input Spinner Styling (e.g., for border width) */
+    .number-input-spinner {
+      /* -moz-appearance: textfield; */
+      width: 60px;
+      /* Specific width */
+      padding: 5px 8px;
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      font-size: 0.75em;
+      color: var(--text-dark);
+      background-color: var(--bg-sidebar);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .number-input-spinner::-webkit-outer-spin-button,
+    .number-input-spinner::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .color-input-picker {
+      width: 100%;
+      height: 25px;
+      /* Reduced height */
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      background: transparent;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      padding: 0;
+    }
+
+    .color-input-picker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-input-picker::-webkit-color-swatch {
+      border: none;
+      border-radius: var(--border-radius-sm);
+    }
+
+    .color-input-picker::-moz-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-input-picker::-moz-color-swatch {
+      border: none;
+      border-radius: var(--border-radius-sm);
+    }
+
+    /* New style toggle buttons */
+    .style-toggle-button {
+      background-color: var(--brand-secondary);
+      /* Muted for normal state */
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.75em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      width: 100%;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .style-toggle-button:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .style-toggle-button.active {
+      background-color: var(--brand-primary);
+      /* Primary color for active state */
+      font-weight: bold;
+      /* Make button text bold when active */
+    }
+
+    .font-size-select,
+    .style-select {
+      /* New .style-select for border/line styles, path, plug types */
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      font-size: 0.75em;
+      cursor: pointer;
+      background-color: var(--bg-sidebar);
+      color: var(--text-dark);
+      appearance: none;
+      background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%237F8C8D%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.6-6.4H18.9c-5%200-9.6%202-13.6%206.4-4%204-6.4%209.6-6.4%2013.6s2.4%209.6%206.4%2013.6l128%20128c4%204%209.6%206.4%2013.6%206.4s9.6-2.4%2013.6-6.4l128-128c4-4%206.4-9.6%206.4-13.6S291%2073.4%20287%2069.4z%22%2F%3E%3C%2Fsvg%3E');
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      background-size: 7px auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .delete-box-button {
+      background-color: var(--danger);
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.8em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      width: 100%;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+#addNewAIQuestionButton {
+  background-color: var(--flowchart-box-question-border); /* Peach tone for AI relevance */
+  color: white;
+  margin-top: 8px;
+}
+#addNewAIQuestionButton:hover {
+  background-color: #f5be64;
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: var(--shadow-md);
+}
+
+    .delete-box-button:hover {
+      background-color: #D35E5E;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .box-content-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .box-editable-content {
+      pointer-events: none;
+      user-select: none;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
+      display: -webkit-box;
+      /* -webkit-line-clamp: 3; */
+      -webkit-box-orient: vertical;
+    }
+
+    .box-type-customText .box-editable-content {
+      /* Enabled editing for new text type */
+      pointer-events: auto;
+      /* Allow clicks/interaction */
+      user-select: text;
+      /* Allow text selection */
+      overflow: auto;
+      /* Allow scrolling within the content if it overflows */
+      white-space: pre-wrap;
+      /* Preserve whitespace and line breaks */
+      display: block;
+      /* No line clamping */
+      cursor: text;
+    }
+
+    /* Hide scrollbars for editable content for cleaner look */
+    .box-type-customText .box-editable-content::-webkit-scrollbar {
+      width: 4px;
+      /* Narrower scrollbar for content */
+      height: 4px;
+    }
+
+    .box-type-customText .box-editable-content::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 2px;
+    }
+
+
+    .box-type-questions .box-content-wrapper {
+      transform: rotate(-45deg);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      /* Reduced padding */
+      box-sizing: border-box;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 200;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-content {
+      background-color: var(--bg-modal);
+      padding: 30px;
+      /* Reduced padding */
+      border: 1px solid var(--border-color-light);
+      width: 90%;
+      max-width: 450px;
+      /* Reduced max-width */
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      /* Reduced gap */
+      animation: slideIn 0.2s ease-out;
+    }
+
+    .modal-content h2 {
+      font-size: 1.4em;
+      color: var(--text-dark);
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .modal-content p {
+      font-size: 0.95em;
+      color: var(--text-medium);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+
+    .modal-content input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      /* Reduced padding */
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      font-size: 1em;
+      /* Reduced font size */
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      color: var(--text-dark);
+    }
+
+    .modal-content input[type="text"]:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(82, 139, 222, 0.2);
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      /* Reduced gap */
+      margin-top: 12px;
+    }
+
+    .modal-buttons button {
+      padding: 10px 20px;
+      /* Reduced padding */
+      border: none;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-size: 0.9em;
+      /* Reduced font size */
+      font-weight: 600;
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: var(--shadow-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-buttons .save-button {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .modal-buttons .save-button:hover {
+      background-color: #5BA864;
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-buttons .cancel-button {
+      background-color: var(--brand-secondary);
+      color: white;
+    }
+
+    .modal-buttons .cancel-button:hover {
+      background-color: #6C7A89;
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Modal Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+
+    /* Pagination Controls */
+    .pagination-controls {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 12px;
+      /* Reduced margin */
+      gap: 8px;
+      /* Reduced gap */
+    }
+
+    .pagination-button {
+      padding: 6px 10px;
+      /* Reduced padding */
+      border: 1px solid var(--border-color-medium);
+      border-radius: var(--border-radius-sm);
+      font-size: 0.75em;
+      /* Reduced font size */
+      cursor: pointer;
+      background-color: var(--bg-sidebar);
+      color: var(--text-dark);
+      transition: all 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
+      flex-grow: 1;
+      font-weight: 600;
+    }
+
+    .pagination-button:hover:not(:disabled) {
+      background-color: var(--brand-primary);
+      color: white;
+      border-color: var(--brand-primary);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .pagination-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+      background-color: #E6EBF0;
+      color: var(--text-light);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Mode Indicator (Unsaved Changes) */
+    .mode-indicator {
+      position: absolute;
+      /* Changed to absolute for viewport positioning */
+      top: 20px;
+      right: 40px;
+      width: 16px;
+      height: 16px;
+      background-color: var(--danger);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--danger), 0 0 16px rgba(231, 108, 108, 0.5);
+      display: none;
+      /* Hidden by default */
+      animation: blink 1.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+      z-index: 200;
+      border: 2px solid white;
+      cursor: help;
+    }
+
+    .mode-indicator::before {
+      content: "Unsaved Changes";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background-color: var(--text-dark);
+      color: white;
+      padding: 6px 10px;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.75em;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.15s ease, visibility 0.15s ease, transform 0.15s ease;
+      pointer-events: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+
+    .mode-indicator:hover::before {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0px);
+    }
+
+
+    @keyframes blink {
+      0% {
+        opacity: 0.5;
+        transform: scale(0.8);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      100% {
+        opacity: 0.5;
+        transform: scale(0.8);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-container">
+    <div class="toolbox-sidebar">
+      <h3>Flow Elements</h3>
+      <div class="dropdown-tool-item" data-type="allOperations" draggable="false">
+        <label>All Operations Steps</label>
+        <div class="custom-combobox-container">
+          <input type="text" class="custom-combobox-input" placeholder="Search...">
+          <div class="custom-combobox-results"></div>
+          <!-- Hidden select will be populated by JS -->
+          <select id="allOperationsSelect" style="display: none;"></select>
+        </div>
+        <div class="pagination-controls">
+          <button class="pagination-button" id="prevOperations" disabled><i class="fas fa-chevron-left"></i></button>
+          <button class="pagination-button" id="nextOperations" disabled><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <button id="addNewOperationButton" class="control-button"><i class="fas fa-plus"></i> Add Operation</button>
+      </div>
+      <div class="dropdown-tool-item" data-type="questions" draggable="false">
+        <label>Questions</label>
+        <div class="custom-combobox-container">
+          <input type="text" class="custom-combobox-input" placeholder="Search...">
+          <div class="custom-combobox-results"></div>
+          <!-- Hidden select will be populated by JS -->
+          <select id="questionsSelect" style="display: none;"></select>
+        </div>
+        <div class="pagination-controls">
+          <button class="pagination-button" id="prevQuestions" disabled><i class="fas fa-chevron-left"></i></button>
+          <button class="pagination-button" id="nextQuestions" disabled><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <button id="addNewQuestionButton" class="control-button"><i class="fas fa-plus"></i> Add Question</button>
+      </div>
+      <div class="dropdown-tool-item" data-type="yesNo" draggable="false">
+        <label>Yes or No</label>
+        <!-- This remains a native select as it's a fixed small list -->
+        <select id="yesNoSelect" class="control-select">
+          <option value="">Select Yes or No</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <!-- NEW: Custom Text Box Tool Item -->
+      <div class="dropdown-tool-item" data-type="customText" draggable="true">
+        <label><i class="fas fa-sticky-note"></i> Custom Text Box</label>
+        <p style="font-size: 0.7em; color: var(--text-medium); margin-top: 5px;">Double-click to edit</p>
+        <button id="addNewCustomTextButton" class="control-button" style="margin-top:5px; padding: 5px 8px; font-size:0.8em; background-color: var(--flowchart-box-customText-border); color: white;"><i class="fas fa-plus"></i> Add New</button>
+      </div>
+
+      <div class="control-panel">
+        <h4>Connection & Zoom</h4>
+        <button id="toggle-connection-mode" class="control-button"><i class="fas fa-link"></i> Conn. Mode</button>
+        <label for="startSocket">Start Socket:</label>
+        <select id="startSocket" class="control-select">
+          <option value="auto">Auto</option>
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </select>
+        <label for="endSocket">End Socket:</label>
+        <select id="endSocket" class="control-select">
+          <option value="auto">Auto</option>
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </select>
+
+        <!-- NEW: Connection Line Styling Options -->
+        <div class="option-item-group vertical">
+          <label class="option-label">Line Color:</label>
+          <!-- NEW line color control -->
+          <input type="color" id="lineColorPicker" class="color-input-picker" value="#3498db">
+        </div>
+        <div class="option-item-group vertical">
+          <label for="lineStyle">Line Style:</label>
+          <select id="lineStyle" class="style-select">
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="dotted">Dotted</option>
+          </select>
+        </div>
+        <div class="option-item-group vertical">
+          <label for="lineThickness">Thickness:</label>
+          <input type="number" id="lineThickness" class="number-input-spinner" value="2" min="1" max="10">
+        </div>
+        <div class="option-item-group vertical">
+          <label for="startPlug">Start Arrow:</label>
+          <select id="startPlug" class="style-select">
+            <option value="arrow">Arrow</option>
+            <option value="square">Square</option>
+            <option value="circle">Circle</option>
+            <option value="hand">Hand</option>
+            <option value="wavy">Wavy</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="option-item-group vertical">
+          <label for="endPlug">End Arrow:</label>
+          <select id="endPlug" class="style-select">
+            <option value="arrow">Arrow</option>
+            <option value="square">Square</option>
+            <option value="circle">Circle</option>
+            <option value="hand">Hand</option>
+            <option value="wavy">Wavy</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="option-item-group vertical">
+          <label for="pathType">Path Type:</label>
+          <select id="pathType" class="style-select">
+            <option value="grid">Grid</option>
+            <option value="straight">Straight</option>
+            <option value="fluid">Fluid</option>
+            <option value="arc">Arc</option>
+          </select>
+        </div>
+        <!-- END NEW CONNECTION STYLING -->
+
+        <button id="update-connection" class="control-button"><i class="fas fa-sync-alt"></i> Update Last Conn.</button>
+        <button id="delete-connection" class="control-button"><i class="fas fa-unlink"></i> Delete Last Conn.</button>
+        <button id="clear-all-connections" class="control-button"><i class="fas fa-times"></i> Clear All Conn.</button>
+        <!-- NEW -->
+        <div class="zoom-controls">
+          <button id="zoom-out-button" class="zoom-control-button"><i class="fas fa-minus"></i></button>
+          <button id="zoom-in-button" class="zoom-control-button"><i class="fas fa-plus"></i></button>
+        </div>
+        <button id="fit-all-boxes" class="control-button zoom-control-button" style="background-color: var(--info); color:white;"><i class="fas fa-compress-arrows-alt"></i> Fit All</button>
+        <!-- NEW -->
+
+        <hr />
+        <h4>Canvas Grid Settings</h4>
+        <!-- NEW Section -->
+        <div class="option-item-group vertical">
+          <label for="gridColor">Grid Color:</label>
+          <input type="color" id="gridColor" class="color-input-picker" value="#EAEFF5">
+        </div>
+        <div class="option-item-group vertical">
+          <label for="gridSize">Grid Size (px):</label>
+          <input type="number" id="gridSize" class="number-input-spinner" value="20" min="10" max="100" step="5">
+        </div>
+        <hr />
+
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 12px;">
+          <button id="create-new-map-button" class="control-button"><i class="fas fa-plus-square"></i> New Category</button>
+          <label for="existingMapsSelect">Load/Save Category:</label>
+          <div class="custom-combobox-container">
+            <input type="text" class="custom-combobox-input" placeholder="Search Category...">
+            <div class="custom-combobox-results"></div>
+            <!-- Hidden select will be populated by JS -->
+            <select id="existingMapsSelect" style="display: none;"></select>
+          </div>
+          <div class="pagination-controls">
+            <button class="pagination-button" id="prevExistingMaps" disabled><i class="fas fa-chevron-left"></i></button>
+            <button class="pagination-button" id="nextExistingMaps" disabled><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <button id="load-map-button" class="control-button"><i class="fas fa-folder-open"></i> Load Category </button>
+          <button id="save-map-button" class="control-button"><i class="fas fa-save"></i> Save Category</button>
+
+
+          <!-- NEW: Load AI Maps Section
+          <hr />
+          <h4>AI Generated Maps</h4>
+         
+          <label for="aiMapsSelect">Load AI Map:</label>
+          <div class="custom-combobox-container">
+            <input type="text" class="custom-combobox-input" placeholder="Search AI Maps...">
+            <div class="custom-combobox-results"></div>
+            <select id="aiMapsSelect" style="display: none;"></select>
+          </div>
+          <div class="pagination-controls">
+            <button class="pagination-button" id="prevAIMaps" disabled><i class="fas fa-chevron-left"></i></button>
+            <button class="pagination-button" id="nextAIMaps" disabled><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <button id="load-ai-map-button" class="control-button"><i class="fas fa-brain"></i> Load AI Map</button>
+          <button id="addNewAIQuestionButton" class="control-button"><i class="fas fa-plus"></i> Add New AI Question</button>
+          <hr /> -->
+                    <!-- <label for="aiMapsSelect">Export the Canvas:</label> -->
+          <button id="exportAsPngButton" class="control-button" style="background-color:#643e77; color:white; margin-top:8px;">
+  <i class="fas fa-file-image"></i> Export As PNG
+</button>
+          <!-- END NEW: Load AI Maps Section -->
+
+        </div>
+      </div>
+    </div>
+    <div class="canvas-viewport" id="canvas-viewport">
+      <div class="canvas-content-area" id="canvas-content"></div>
+    </div>
+  </div>
+  <div id="global-context-menu" class="global-context-menu"></div>
+  <div id="modeIndicator" class="mode-indicator"></div>
+
+
+  <!-- Modal for New Map Name -->
+  <div id="newMapNameModal" class="modal">
+    <div class="modal-content">
+      <h2>Enter New Category Name</h2>
+      <input type="text" id="newMapNameInput" placeholder="Map Name">
+      <div class="modal-buttons">
+        <button id="saveNewMapName" class="save-button"><i class="fas fa-check"></i> Save</button>
+        <button id="cancelNewMapName" class="cancel-button"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Add New Operation -->
+  <div id="addOperationModal" class="modal">
+    <div class="modal-content">
+      <h2>Add New Operation</h2>
+      <input type="text" id="newOperationInput" placeholder="Operation Name">
+      <div class="modal-buttons">
+        <button id="saveNewOperation" class="save-button"><i class="fas fa-check"></i> Save</button>
+        <button id="cancelNewOperation" class="cancel-button"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Add New Question -->
+  <div id="addQuestionModal" class="modal">
+    <div class="modal-content">
+      <h2>Add New Question</h2>
+      <input type="text" id="newQuestionInput" placeholder="Question Text">
+      <div class="modal-buttons">
+        <button id="saveNewQuestion" class="save-button"><i class="fas fa-check"></i> Save</button>
+        <button id="cancelNewQuestion" class="cancel-button"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Add New AI Question -->
+<div id="addAIQuestionModal" class="modal">
+  <div class="modal-content">
+    <h2>Add New AI Question</h2>
+    <input type="text" id="newAIQuestionInput" placeholder="Question Text">
+    <div class="option-item-group vertical">
+  <label for="aiArrowColor">Arrow Color:</label>
+  <input type="color" id="aiArrowColor" value="#3498db" class="color-input-picker">
+</div>
+<div class="option-item-group vertical">
+  <label for="aiArrowSize">Arrow Size (px):</label>
+  <input type="number" id="aiArrowSize" value="2" min="1" max="10" class="number-input-spinner">
+</div>
+<div class="option-item-group vertical">
+  <label for="aiArrowType">Arrow Type:</label>
+  <select id="aiArrowType" class="style-select">
+    <option value="grid">Grid</option>
+    <option value="fluid">Fluid</option>
+    <option value="arc">Arc</option>
+    <option value="straight">Straight</option>
+  </select>
+</div>
+
+    <div class="modal-buttons">
+      <button id="saveNewAIQuestion" class="save-button"><i class="fas fa-check"></i> Save</button>
+      <button id="cancelNewAIQuestion" class="cancel-button"><i class="fas fa-times"></i> Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+  <!-- Custom Confirm Modal -->
+  <div id="customConfirmModal" class="modal">
+    <div class="modal-content">
+      <h2 id="confirmModalTitle">Confirm Action</h2>
+      <p id="confirmModalMessage"></p>
+      <div class="modal-buttons">
+        <button id="confirmOk" class="save-button"><i class="fas fa-check"></i> OK</button>
+        <button id="confirmCancel" class="cancel-button"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+   
+    // Global state variables
+    let connectionMode = false;
+    let firstBoxForConnection = null;
+    const connections = []; // Stores connection objects { line, start, end, ... }
+    const flowchartBoxes = new Map(); // Map to store box data with unique IDs
+    let currentScale = 1.0;
+    const scaleStep = 0.1;
+    const minScale = 0.5;
+    const maxScale = 2.0;
+    const canvasViewport = document.getElementById("canvas-viewport");
+    const canvasContent = document.getElementById("canvas-content");
+    // const globalContextMenu = document.getElementById("global-context-menu"); // Removed global context menu
+    let currentMapId = null; // Stores the ID of the currently loaded map from Zoho Creator
+    let appName = "master-manufacturing-plan-v3"; // Assuming this is correct - master-manufacturing-plan-v3 and
+
+    // Unsaved Changes Indicator State
+    let hasUnsavedChanges = false;
+
+    // Stores references to the detached options containers to manage them globally
+    const detachedOptionsContainers = new Map(); // Maps box ID to its options container element
+
+    // Pagination state variables
+    let operationsCurrentPage = 1;
+    let questionsCurrentPage = 1;
+    let existingMapsCurrentPage = 1; // New pagination state for existing maps
+    let aiMapsCurrentPage = 1; // NEW: Pagination state for AI maps
+    const pageSize = 100; // Zoho Creator limit
+
+    // Get modal elements
+    const newMapNameModal = document.getElementById('newMapNameModal');
+    const newMapNameInput = document.getElementById('newMapNameInput');
+    const saveNewMapNameButton = document.getElementById('saveNewMapName');
+    const cancelNewMapNameButton = document.getElementById('cancelNewMapName');
+
+    const addOperationModal = document.getElementById('addOperationModal');
+    const newOperationInput = document.getElementById('newOperationInput');
+    const saveNewOperationButton = document.getElementById('saveNewOperation');
+    const cancelNewOperationButton = document.getElementById('cancelNewOperation');
+    const addNewOperationButton = document.getElementById('addNewOperationButton');
+
+    const addQuestionModal = document.getElementById('addQuestionModal');
+    const newQuestionInput = document.getElementById('newQuestionInput');
+    const saveNewQuestionButton = document.getElementById('saveNewQuestion');
+    const cancelNewQuestionButton = document.getElementById('cancelNewQuestion');
+    const addNewQuestionButton = document.getElementById('addNewQuestionButton');
+
+//     const addNewAIQuestionButton = document.getElementById("addNewAIQuestionButton");
+// const addAIQuestionModal = document.getElementById("addAIQuestionModal");
+// const newAIQuestionInput = document.getElementById("newAIQuestionInput");
+// const saveNewAIQuestion = document.getElementById("saveNewAIQuestion");
+// const cancelNewAIQuestion = document.getElementById("cancelNewAIQuestion");
+
+// Show modal
+// addNewAIQuestionButton.addEventListener('click', function () {
+//   newAIQuestionInput.value = '';
+//   addAIQuestionModal.style.display = 'flex';
+// });
+
+// Save new AI question
+// ...existing code...
+// saveNewAIQuestion.addEventListener('click', function () {
+//   const questionText = newAIQuestionInput.value.trim();
+//   const arrowColor = document.getElementById("aiArrowColor")?.value || "#3498db";
+// const arrowSize = document.getElementById("aiArrowSize")?.value || "2";
+// const arrowType = document.getElementById("aiArrowType")?.value || "grid";
+
+//   if (questionText) {
+//     // Show loading overlay
+//     document.getElementById('aiQuestionLoadingOverlay').style.display = 'flex';
+//     const combinedRequest = `${questionText} | Arrow Color: ${arrowColor} | Arrow Size: ${arrowSize}px | Arrow Type: ${arrowType}`;
+//     const formData = {
+//       "data": {
+//         "Request": combinedRequest
+//       }
+//     };
+//     const config = {
+//       appName: appName,
+//       formName: "Graph_With_AI",
+//       data: formData
+//     };
+
+//     ZOHO.CREATOR.API.addRecord(config).then(function (response) {
+//       if (response.code === 3000) {
+//         showToast("AI Question '" + questionText + "' added successfully!");
+//         const newRecordId = response.data.ID;
+//         const fetchConfig = {
+//           appName: appName,
+//           reportName: "Graph_With_AI_Report",
+//           id: newRecordId
+//         };
+
+//         ZOHO.CREATOR.API.getRecordById(fetchConfig).then(function (fetchResponse) {
+//           // Hide loading overlay when done
+//           document.getElementById('aiQuestionLoadingOverlay').style.display = 'none';
+
+//           if (fetchResponse.code === 3000 && fetchResponse.data) {
+//             const aiJson = fetchResponse.data.Responce;
+//             if (aiJson) {
+//               try {
+//                 const mindmapData = JSON.parse(aiJson);
+//                 renderMindmapFromJson(mindmapData);
+//                 currentMapId = null;
+//                 markAsUnsaved();
+//               } catch (err) {
+//                 console.error("Error parsing AI JSON:", err);
+//                 showToast("AI response format is invalid.");
+//               }
+//             } else {
+//               showToast("No response received for the AI question.");
+//             }
+//           } else {
+//             showToast("Unable to fetch AI response. Error: " + fetchResponse.message);
+//           }
+//         }).catch(function (error) {
+//           document.getElementById('aiQuestionLoadingOverlay').style.display = 'none';
+//           showToast("Failed to fetch AI response. Check console.");
+//         });
+
+//         addAIQuestionModal.style.display = 'none';
+//         window.refreshAIMapsDropdown(aiMapsCurrentPage); // Refresh AI dropdown
+//       } else {
+//         document.getElementById('aiQuestionLoadingOverlay').style.display = 'none';
+//         showToast("Error adding AI question: " + response.message);
+//       }
+//     }).catch(function (error) {
+//       document.getElementById('aiQuestionLoadingOverlay').style.display = 'none';
+//       console.error("API call failed during AI question add:", error);
+//       showToast("Failed to add AI question. Check console.");
+//     });
+//   } else {
+//     showToast("Please enter a valid question.");
+//   }
+// });
+// // ...existing
+
+// // Cancel button
+// cancelNewAIQuestion.addEventListener('click', function () {
+//   addAIQuestionModal.style.display = 'none';
+// });
+
+
+    // NEW: Custom Text Box Button
+    const addNewCustomTextButton = document.getElementById('addNewCustomTextButton');
+
+
+    // Pagination Buttons
+    const prevOperationsButton = document.getElementById('prevOperations');
+    const nextOperationsButton = document.getElementById('nextOperations');
+    const prevQuestionsButton = document.getElementById('prevQuestions');
+    const nextQuestionsButton = document.getElementById('nextQuestions');
+    const prevExistingMapsButton = document.getElementById('prevExistingMaps'); // New existing maps pagination buttons
+    const nextExistingMapsButton = document.getElementById('nextExistingMaps'); // New existing maps pagination buttons
+    // const prevAIMapsButton = document.getElementById('prevAIMaps'); // NEW: AI maps pagination buttons
+    // const nextAIMapsButton = document.getElementById('nextAIMaps'); // NEW: AI maps pagination buttons
+
+    
+
+    // Mode Indicator
+    const modeIndicator = document.getElementById('modeIndicator');
+
+    // Connection Mode Button
+    const toggleConnectionModeButton = document.getElementById("toggle-connection-mode");
+    // NEW: Connection style inputs
+    const startSocketSelect = document.getElementById("startSocket");
+    const endSocketSelect = document.getElementById("endSocket");
+    const lineColorPicker = document.getElementById("lineColorPicker"); // NEW: line color picker
+    const lineStyleSelect = document.getElementById("lineStyle");
+    const lineThicknessInput = document.getElementById("lineThickness");
+    const startPlugSelect = document.getElementById("startPlug");
+    const endPlugSelect = document.getElementById("endPlug");
+    const pathTypeSelect = document.getElementById("pathType");
+
+
+    // Custom Confirm Modal Elements
+    const customConfirmModal = document.getElementById('customConfirmModal');
+    const confirmModalTitle = document.getElementById('confirmModalTitle');
+    const confirmModalMessage = document.getElementById('confirmModalMessage');
+    const confirmOkButton = document.getElementById('confirmOk');
+    const confirmCancelButton = document.getElementById('confirmCancel');
+
+    // NEW: Canvas Grid Setting Elements
+    const gridColorInput = document.getElementById('gridColor');
+    const gridSizeInput = document.getElementById('gridSize');
+
+    // NEW: Fit All Boxes button
+    const fitAllBoxesButton = document.getElementById('fit-all-boxes');
+    // NEW: Clear All Connections button
+    const clearAllConnectionsButton = document.getElementById('clear-all-connections');
+
+    // NEW: AI Map specific elements
+    // const aiMapsSelect = document.getElementById('aiMapsSelect');
+    // const loadAIMapButton = document.getElementById('load-ai-map-button');
+
+
+    // Map specific settings, initialized with CSS defaults
+    let currentMapSettings = {
+      gridColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas-grid').trim(),
+      gridSize: 20
+    };
+
+    /**
+     * Applies the current grid settings to the canvas background.
+     */
+    function applyGridSettings() {
+      const gridColor = currentMapSettings.gridColor;
+      const gridSize = currentMapSettings.gridSize;
+      canvasViewport.style.backgroundImage = `
+            linear-gradient(${gridColor} 1px, transparent 1px),
+            linear-gradient(90deg, ${gridColor} 1px, transparent 1px)
+        `;
+      canvasViewport.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+    }
+
+    // Event listeners for grid settings (NEW)
+    gridColorInput.addEventListener('input', (e) => {
+      currentMapSettings.gridColor = e.target.value;
+      applyGridSettings();
+      markAsUnsaved();
+    });
+    gridSizeInput.addEventListener('input', (e) => {
+      let size = parseInt(e.target.value);
+      if (isNaN(size) || size < 10) size = 10; // Enforce minimum
+      if (size > 100) size = 100; // Enforce maximum
+      currentMapSettings.gridSize = size;
+      applyGridSettings();
+      markAsUnsaved();
+    });
+
+    // Initialize grid settings on load
+    applyGridSettings();
+
+
+    // Function to update the unsaved changes indicator
+    function updateUnsavedIndicator() {
+      modeIndicator.style.display = hasUnsavedChanges ? 'block' : 'none';
+    }
+
+    // Set unsaved changes to true
+    function markAsUnsaved() {
+      if (!hasUnsavedChanges) {
+        hasUnsavedChanges = true;
+        updateUnsavedIndicator();
+        console.log("Unsaved changes: true");
+      }
+    }
+
+    // Set unsaved changes to false
+    function markAsSaved() {
+      if (hasUnsavedChanges) {
+        hasUnsavedChanges = false;
+        updateUnsavedIndicator();
+        console.log("Unsaved changes: false");
+      }
+    }
+
+
+    /**
+     * Sets up a custom searchable dropdown (combobox) for a given select element.
+     * It hides the original select and creates an input for search and a div for results.
+     * @param {string} selectId - The ID of the original <select> element.
+     * @param {Function} refreshFunction - The function to call to refresh data (e.g., refreshOperationsDropdown).
+     * @param {string} valueField - The field name in the Zoho record that holds the value (e.g., 'Operation_Name', 'Questions', 'Category_type').
+     * @param {string} textField - The field name in the Zoho record that holds the text to display.
+     */
+    function setupCustomDropdown(selectId, refreshFunction, valueField, textField) {
+      const nativeSelect = document.getElementById(selectId);
+      const parentDiv = nativeSelect.parentElement; // The .custom-combobox-container
+      const searchInput = parentDiv.querySelector('.custom-combobox-input');
+      const resultsDiv = parentDiv.querySelector('.custom-combobox-results');
+
+      // Hide the native select, but keep it for logic
+      nativeSelect.style.display = 'none';
+
+      let currentOptions = []; // Stores all fetched options for filtering
+
+      // Function to populate the custom results div based on filtered options
+      function populateResults(filterText = '') {
+        resultsDiv.innerHTML = '';
+        const lowerFilter = filterText.toLowerCase();
+
+        const filteredOptions = currentOptions.filter(option =>
+          option[textField].toLowerCase().includes(lowerFilter)
+        );
+
+        if (filteredOptions.length === 0 && filterText !== '') {
+          const noResults = document.createElement('div');
+          noResults.classList.add('custom-combobox-item');
+          noResults.style.cursor = 'default';
+          noResults.style.backgroundColor = 'transparent';
+          noResults.textContent = 'No results found.';
+          resultsDiv.appendChild(noResults);
+        } else {
+          filteredOptions.forEach(option => {
+            const item = document.createElement('div');
+            item.classList.add('custom-combobox-item');
+            item.textContent = option[textField];
+            item.setAttribute('data-value', option[valueField]);
+            item.addEventListener('click', (e) => {
+              searchInput.value = item.textContent;
+              // Set the value of the HIDDEN native select and dispatch change event
+              nativeSelect.value = item.getAttribute('data-value');
+              nativeSelect.dispatchEvent(new Event('change')); // Crucial for existing logic
+              resultsDiv.classList.remove('show');
+              // Ensure draggable is updated after selection
+              const dropdownToolItem = e.target.closest('.dropdown-tool-item');
+              if (dropdownToolItem) {
+                dropdownToolItem.setAttribute("draggable", nativeSelect.value.trim() !== "" ? "true" : "false");
+              }
+            });
+            resultsDiv.appendChild(item);
+          });
+        }
+      }
+
+      // Intercept the original refresh function to update our custom dropdown
+      const originalRefresh = refreshFunction;
+      refreshFunction = function (...args) {
+        return originalRefresh(...args).then(() => {
+          // After native select is populated, get its options
+          currentOptions = Array.from(nativeSelect.options)
+            .filter(opt => opt.value !== "") // Exclude the "Select an option"
+            .map(opt => ({
+              [valueField]: opt.value,
+              [textField]: opt.textContent
+            }));
+          populateResults(searchInput.value); // Re-populate with current search text
+        });
+      };
+      // Re-assign the global function so other parts of code call this wrapped version
+      if (selectId === 'allOperationsSelect') window.refreshOperationsDropdown = refreshFunction;
+      if (selectId === 'questionsSelect') window.refreshQuestionsDropdown = refreshFunction;
+      if (selectId === 'existingMapsSelect') window.refreshExistingMapsDropdown = refreshFunction;
+      // if (selectId === 'aiMapsSelect') window.refreshAIMapsDropdown = refreshFunction; // NEW: AI Maps
+
+
+      searchInput.addEventListener('focus', () => {
+        populateResults(searchInput.value);
+        resultsDiv.classList.add('show');
+      });
+
+      searchInput.addEventListener('input', () => {
+        populateResults(searchInput.value);
+        // Reset the native select value if text doesn't match a known option
+        const matchingOption = currentOptions.find(opt => opt[textField] === searchInput.value);
+        if (matchingOption) {
+          nativeSelect.value = matchingOption[valueField];
+          nativeSelect.dispatchEvent(new Event('change'));
+        } else {
+          nativeSelect.value = '';
+          nativeSelect.dispatchEvent(new Event('change'));
+        }
+      });
+
+      searchInput.addEventListener('blur', (e) => {
+        // Delay hiding to allow click event on results to fire
+        setTimeout(() => {
+          if (!resultsDiv.contains(document.activeElement)) {
+            resultsDiv.classList.remove('show');
+            // If the input doesn't match a selected item, clear the native select
+            const selectedText = nativeSelect.options[nativeSelect.selectedIndex]?.textContent;
+            if (selectedText !== searchInput.value) {
+              nativeSelect.value = '';
+              nativeSelect.dispatchEvent(new Event('change'));
+            }
+            const dropdownToolItem = e.target.closest('.dropdown-tool-item');
+            if (dropdownToolItem) {
+              dropdownToolItem.setAttribute("draggable", nativeSelect.value.trim() !== "" ? "true" : "false");
+            }
+          }
+        }, 100);
+      });
+
+      // Ensure draggable attribute is set on initial load based on nativeSelect's default value
+      const dropdownToolItem = parentDiv.closest('.dropdown-tool-item');
+      if (dropdownToolItem) {
+        dropdownToolItem.setAttribute("draggable", nativeSelect.value.trim() !== "" ? "true" : "false");
+      }
+    }
+
+
+    // Original refresh functions (will be wrapped by setupCustomDropdown)
+    // Function to refresh the existing maps dropdown with pagination
+    function refreshExistingMapsDropdown(page = 1) {
+      existingMapsCurrentPage = page;
+      var existingMapsSelect = document.getElementById("existingMapsSelect");
+      existingMapsSelect.innerHTML = '<option value="">Loading...</option>'; // Show loading
+
+      var existingMapConfig = {
+        appName: appName,
+        reportName: "All_Operation_Categories",
+        page: existingMapsCurrentPage, // Add page parameter
+        pageSize: pageSize, // Add pageSize parameter
+      };
+      console.log("Fetching existing maps with config:", existingMapConfig); // LOG
+      return ZOHO.CREATOR.API.getAllRecords(existingMapConfig).then(function (response) {
+        console.log("Response for existing maps:", response); // LOG
+        const recordArr = response.data;
+        const totalRecords = response.info ? response.info.total : 0; // Safely access total
+
+        existingMapsSelect.innerHTML = '<option value="">Select an existing map</option>';
+        if (recordArr) {
+          recordArr.forEach(function (record) {
+            var option = document.createElement("option");
+            option.value = record.ID;
+            option.textContent = record.Category_type || "Map " + record.ID;
+            existingMapsSelect.appendChild(option);
+          });
+        }
+
+        // Update pagination button states for Existing Maps
+        prevExistingMapsButton.disabled = existingMapsCurrentPage <= 1;
+        nextExistingMapsButton.disabled = recordArr.length < pageSize;
+        console.log(`Existing Maps Pagination: Page ${existingMapsCurrentPage}, Total Records ${totalRecords}, Records on Page: ${recordArr.length}, Prev Disabled: ${prevExistingMapsButton.disabled}, Next Disabled: ${nextExistingMapsButton.disabled}`); // LOG
+
+      }).catch(function (error) {
+        console.error("Error fetching existing maps:", error);
+        showToast("Failed to fetch existing maps. Check console for details.");
+        existingMapsSelect.innerHTML = '<option value="">Error loading</option>';
+      });
+    }
+
+    // Function to refresh operations dropdown with pagination
+    function refreshOperationsDropdown(page = 1) {
+      operationsCurrentPage = page;
+      const allOpsSelect = document.getElementById("allOperationsSelect");
+      allOpsSelect.innerHTML = '<option value="">Loading...</option>'; // Show loading
+
+      const config = {
+        appName: appName,
+        reportName: "Operations_Master_Report", // Updated Report Name
+        page: operationsCurrentPage,
+        pageSize: pageSize,
+      };
+      console.log("Fetching operations with config:", config); // LOG
+      return ZOHO.CREATOR.API.getAllRecords(config).then(function (response) {
+        console.log("Response for operations:", response); // LOG
+        const recordArr = response.data;
+        // Safely access totalRecords using optional chaining or a default
+        const totalRecords = response.info ? response.info.total : 0;
+        allOpsSelect.innerHTML = '<option value="">Select an option</option>'; // Clear existing options
+
+        if (recordArr) {
+          recordArr.forEach(function (record) {
+            const option = document.createElement("option");
+            option.value = record.Operation_Name; // Updated Field Name
+            option.textContent = record.Operation_Name; // Updated Field Name
+            allOpsSelect.appendChild(option);
+          });
+        }
+
+        // Update pagination button states for Operations
+        prevOperationsButton.disabled = operationsCurrentPage <= 1;
+        nextOperationsButton.disabled = recordArr.length < pageSize;
+        console.log(`Operations Pagination: Page ${operationsCurrentPage}, Total Records ${totalRecords}, Records on Page: ${recordArr.length}, Prev Disabled: ${prevOperationsButton.disabled}, Next Disabled: ${nextOperationsButton.disabled}`); // LOG
+      }).catch(function (error) {
+        console.error("Error fetching operations:", error);
+        allOpsSelect.innerHTML = '<option value="">Error loading</option>';
+      });
+    }
+
+    // Function to refresh questions dropdown with pagination
+    function refreshQuestionsDropdown(page = 1) {
+      questionsCurrentPage = page;
+      const questionsSelect = document.getElementById("questionsSelect");
+      questionsSelect.innerHTML = '<option value="">Loading壟</option>'; // Show loading
+
+      const config = {
+        appName: appName,
+        reportName: "All_Questions",
+        page: questionsCurrentPage,
+        pageSize: pageSize,
+      };
+      console.log("Fetching questions with config:", config); // LOG
+      return ZOHO.CREATOR.API.getAllRecords(config).then(function (response) {
+        console.log("Response for questions:", response); // LOG
+        const recordArr = response.data;
+        // Safely access totalRecords using optional chaining or a default
+        const totalRecords = response.info ? response.info.total : 0;
+        questionsSelect.innerHTML = '<option value="">Select an option</option>'; // Clear existing options
+
+        if (recordArr) {
+          recordArr.forEach(function (record) {
+            const option = document.createElement("option");
+            option.value = record.Questions;
+            option.textContent = record.Questions;
+            questionsSelect.appendChild(option);
+          });
+        }
+
+        // Update pagination button states for Questions
+        prevQuestionsButton.disabled = questionsCurrentPage <= 1;
+        nextQuestionsButton.disabled = recordArr.length < pageSize;
+        console.log(`Questions Pagination: Page ${questionsCurrentPage}, Total Records ${totalRecords}, Records on Page: ${recordArr.length}, Prev Disabled: ${prevQuestionsButton.disabled}, Next Disabled: ${nextQuestionsButton.disabled}`); // LOG
+
+      }).catch(function (error) {
+        console.error("Error fetching questions:", error);
+        questionsSelect.innerHTML = '<option value="">Error loading</option>';
+      });
+    }
+
+    // NEW: Function to refresh AI maps dropdown with pagination
+    // function refreshAIMapsDropdown(page = 1) {
+    //   aiMapsCurrentPage = page;
+    //   aiMapsSelect.innerHTML = '<option value="">Loading...</option>'; // Show loading
+
+    //   const config = {
+    //     appName: appName,
+    //     reportName: "Graph_With_AI_Report", // CORRECTED REPORT NAME HERE
+    //     page: aiMapsCurrentPage,
+    //     pageSize: pageSize,
+    //   };
+    //   console.log("Fetching AI maps with config:", config); // LOG
+    //   return ZOHO.CREATOR.API.getAllRecords(config).then(function (response) {
+    //     console.log("Response for AI maps:", response); // LOG
+    //     const recordArr = response.data;
+    //     const totalRecords = response.info ? response.info.total : 0;
+
+    //     aiMapsSelect.innerHTML = '<option value="">Select an AI map</option>';
+    //     if (recordArr) {
+    //       recordArr.forEach(function (record) {
+    //         const option = document.createElement("option");
+    //         option.value = record.ID;
+    //         option.textContent = record.Request || "AI Map " + record.ID; // Use 'Request' field for display
+    //         aiMapsSelect.appendChild(option);
+    //       });
+    //     }
+
+    //     // prevAIMapsButton.disabled = aiMapsCurrentPage <= 1;
+    //     // nextAIMapsButton.disabled = recordArr.length < pageSize;
+    //     // console.log(`AI Maps Pagination: Page ${aiMapsCurrentPage}, Total Records ${totalRecords}, Records on Page: ${recordArr.length}, Prev Disabled: ${prevAIMapsButton.disabled}, Next Disabled: ${nextAIMapsButton.disabled}`);
+
+    //   }).catch(function (error) {
+    //     console.error("Error fetching AI maps:", error);
+    //     showToast("Failed to fetch AI maps. Check console for details.");
+    //     aiMapsSelect.innerHTML = '<option value="">Error loading</option>';
+    //   });
+    // }
+
+
+    ZOHO.CREATOR.init().then(function (data) {
+      // Setup custom dropdowns first
+      setupCustomDropdown('allOperationsSelect', refreshOperationsDropdown, 'Operation_Name', 'Operation_Name');
+      setupCustomDropdown('questionsSelect', refreshQuestionsDropdown, 'Questions', 'Questions');
+      setupCustomDropdown('existingMapsSelect', refreshExistingMapsDropdown, 'ID', 'Category_type');
+      // setupCustomDropdown('aiMapsSelect', refreshAIMapsDropdown, 'ID', 'Request'); // NEW: Setup AI Maps dropdown
+
+      // Then call the (now wrapped) refresh functions to fetch initial data
+      window.refreshOperationsDropdown();
+      window.refreshQuestionsDropdown();
+      window.refreshExistingMapsDropdown();
+      // window.refreshAIMapsDropdown(); // NEW: Refresh AI Maps on init
+    });
+
+    // Pagination button event listeners (these now trigger the wrapped functions)
+    prevOperationsButton.addEventListener('click', () => {
+      console.log('Previous Operations button clicked.');
+      window.refreshOperationsDropdown(operationsCurrentPage - 1);
+    });
+    nextOperationsButton.addEventListener('click', () => {
+      console.log('Next Operations button clicked.');
+      window.refreshOperationsDropdown(operationsCurrentPage + 1);
+    });
+    prevQuestionsButton.addEventListener('click', () => {
+      console.log('Previous Questions button clicked.');
+      window.refreshQuestionsDropdown(questionsCurrentPage - 1);
+    });
+    nextQuestionsButton.addEventListener('click', () => {
+      console.log('Next Questions button clicked.');
+      window.refreshQuestionsDropdown(questionsCurrentPage + 1);
+    });
+    // New pagination event listeners for existing maps
+    prevExistingMapsButton.addEventListener('click', () => {
+      console.log('Previous Existing Maps button clicked.');
+      window.refreshExistingMapsDropdown(existingMapsCurrentPage - 1);
+    });
+    nextExistingMapsButton.addEventListener('click', () => {
+      console.log('Next Existing Maps button clicked.');
+      window.refreshExistingMapsDropdown(existingMapsCurrentPage + 1);
+    });
+    // NEW: Pagination event listeners for AI maps
+    // prevAIMapsButton.addEventListener('click', () => {
+    //   console.log('Previous AI Maps button clicked.');
+    //   window.refreshAIMapsDropdown(aiMapsCurrentPage - 1);
+    // });
+    // nextAIMapsButton.addEventListener('click', () => {
+    //   console.log('Next AI Maps button clicked.');
+    //   window.refreshAIMapsDropdown(aiMapsCurrentPage + 1);
+    // });
+
+
+    // Function to clear the canvas
+    function clearCanvas() {
+      // Remove all boxes
+      flowchartBoxes.forEach(boxData => {
+        const boxElement = document.getElementById(boxData.id);
+        if (boxElement) {
+          boxElement.remove();
+        }
+        // Also remove its detached options container
+        const optionsContainer = detachedOptionsContainers.get(boxData.id);
+        if (optionsContainer) {
+          optionsContainer.remove();
+          detachedOptionsContainers.delete(boxData.id);
+        }
+      });
+      flowchartBoxes.clear();
+
+      // Remove all connections
+      connections.forEach(conn => {
+        if (conn.line) {
+          conn.line.remove();
+        }
+      });
+      connections.length = 0; // Clear the array
+
+      // Reset canvas settings to default when clearing map, not just on load (NEW)
+      currentMapSettings.gridColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas-grid').trim();
+      currentMapSettings.gridSize = 20;
+      applyGridSettings(); // Apply defaults
+      gridColorInput.value = currentMapSettings.gridColor;
+      gridSizeInput.value = currentMapSettings.gridSize;
+
+      currentScale = 1.0;
+      applyCanvasZoom();
+    }
+
+    // Function to create a flowchart box
+    function createFlowchartBox(data) {
+      const newBox = document.createElement("div");
+      newBox.classList.add("flowchart-box");
+      newBox.id = data.id;
+
+      // Apply type-specific classes for CSS targeting
+      if (data.type) {
+        newBox.classList.add(`box-type-${data.type}`);
+      }
+
+      newBox.style.left = data.x + "px";
+      newBox.style.top = data.y + "px";
+      // Apply width/height or use defaults/CSS rules if not specified in data
+      newBox.style.width = data.width ? data.width + 'px' : '';
+      newBox.style.height = data.height ? data.height + 'px' : '';
+
+      // Apply new style properties from data (NEW)
+      newBox.style.borderStyle = data.borderStyle || 'solid';
+      newBox.style.borderWidth = data.borderWidth || '2px';
+      newBox.style.borderRadius = data.borderRadius || '5px';
+      if (data.type === "questions") { // Questions are rotated diamonds, borderRadius would warp them
+        newBox.style.borderRadius = '0px';
+      }
+
+      // Apply background color from data, or default if not provided
+      if (data.backgroundColor) {
+        newBox.style.backgroundColor = data.backgroundColor;
+      } else {
+        // Fallback to CSS variables based on type, if not specified in data
+        if (data.type === "allOperations") {
+          newBox.style.backgroundColor = 'var(--flowchart-box-operation-bg)';
+        } else if (data.type === "questions") {
+          newBox.style.backgroundColor = 'var(--flowchart-box-question-bg)';
+        } else if (data.type === "yesNo") {
+          if (data.content && data.content.toLowerCase() === "yes") {
+            newBox.style.backgroundColor = 'var(--flowchart-box-yes-bg)';
+          } else if (data.content && data.content.toLowerCase() === "no") {
+            newBox.style.backgroundColor = 'var(--flowchart-box-no-bg)';
+          } else {
+            newBox.style.backgroundColor = 'var(--flowchart-box-default-bg)';
+          }
+        } else if (data.type === "customText") { // NEW type
+          newBox.style.backgroundColor = 'var(--flowchart-box-customText-bg)';
+        } else {
+          newBox.style.backgroundColor = 'var(--flowchart-box-default-bg)';
+        }
+      }
+
+      // Apply border color from data, or default if not provided
+      if (data.borderColor) {
+        newBox.style.borderColor = data.borderColor;
+      } else {
+        // Fallback to CSS variables based on type
+        if (data.type === "allOperations") {
+          newBox.style.borderColor = 'var(--flowchart-box-operation-border)';
+        } else if (data.type === "questions") {
+          newBox.style.borderColor = 'var(--flowchart-box-question-border)';
+        } else if (data.type === "yesNo") {
+          if (data.content && data.content.toLowerCase() === "yes") {
+            newBox.style.borderColor = 'var(--flowchart-box-yes-border)';
+          } else if (data.content && data.content.toLowerCase() === "no") {
+            newBox.style.borderColor = 'var(--flowchart-box-no-border)';
+          } else {
+            newBox.style.borderColor = 'var(--flowchart-box-default-border)';
+          }
+        } else if (data.type === "customText") { // NEW type
+          newBox.style.borderColor = 'var(--flowchart-box-customText-border)';
+        } else {
+          newBox.style.borderColor = 'var(--flowchart-box-default-border)';
+        }
+      }
+
+      // Box content area
+      const contentWrapper = document.createElement("div");
+      contentWrapper.classList.add("box-content-wrapper");
+      newBox.appendChild(contentWrapper);
+
+      // Content element (editable for new 'customText' boxes, non-editable for dropdown items)
+      const contentElement = document.createElement('div'); // Using div for all content to better handle text wrapping, etc.
+      contentElement.classList.add("box-editable-content");
+
+      // Handle customText specifically for contenteditable (NEW)
+      if (data.type === 'customText') {
+        contentElement.contentEditable = true;
+        contentElement.addEventListener('blur', () => { // Save changes on blur
+          if (contentElement.textContent !== data.content) { // Only save if changed
+            data.content = contentElement.textContent;
+            flowchartBoxes.get(newBox.id).content = contentElement.textContent;
+            markAsUnsaved();
+          }
+        });
+      } else {
+        contentElement.contentEditable = false; // Ensure non-editable for others
+      }
+
+      contentElement.textContent = data.content; // Use textContent for consistency, allows pre-wrap
+
+      // Apply new text styles
+      contentElement.style.color = data.textColor || 'var(--text-dark)';
+      contentElement.style.fontWeight = data.fontWeight || 'normal';
+      contentElement.style.fontStyle = data.fontStyle || 'normal';
+      contentElement.style.fontSize = data.fontSize || '0.8em'; // Default font size from CSS
+
+      contentWrapper.appendChild(contentElement);
+
+      canvasContent.appendChild(newBox);
+
+      // Store box data with all properties (including NEW ones)
+      flowchartBoxes.set(newBox.id, {
+        id: newBox.id,
+        type: data.type,
+        x: data.x,
+        y: data.y,
+        width: newBox.offsetWidth, // Actual computed width/height
+        height: newBox.offsetHeight,
+        content: data.content,
+        backgroundColor: newBox.style.backgroundColor,
+        textColor: contentElement.style.color,
+        fontWeight: contentElement.style.fontWeight,
+        fontStyle: contentElement.style.fontStyle,
+        fontSize: contentElement.style.fontSize,
+        // NEW properties
+        borderStyle: newBox.style.borderStyle,
+        borderWidth: newBox.style.borderWidth,
+        borderColor: newBox.style.borderColor,
+        borderRadius: newBox.style.borderRadius,
+        locked: data.locked || false, // Default to false
+      });
+
+      markAsUnsaved(); // Mark as unsaved when a new box is created.
+
+      // Create and attach detached options container
+      const optionsContainer = document.createElement("div");
+      optionsContainer.classList.add("box-options-container");
+      // Store a reference to the box it belongs to
+      optionsContainer.dataset.boxId = newBox.id;
+
+      // Populate option values dynamically using boxData, not fixed initial defaults
+      const initialBoxData = flowchartBoxes.get(newBox.id);
+
+      const optionsMenuHTML = `
+          <span class="three-dots-icon"><i class="fas fa-ellipsis-v"></i></span>
+          <div class="options-dropdown-menu">
+            <div class="option-item-group">
+              <label class="option-label">BG:</label>
+              <input type="color" class="color-input-picker bg-color-picker" value="${rgbToHex(initialBoxData.backgroundColor)}">
+            </div>
+            <div class="option-item-group">
+              <label class="option-label">Text:</label>
+              <input type="color" class="color-input-picker text-color-picker" value="${rgbToHex(initialBoxData.textColor)}">
+            </div>
+            <hr style="width:100%; border:0; border-top:1px solid var(--border-color-light); margin:5px 0;">
+            <div class="option-item-group">
+                <label class="option-label">Bord.Col:</label>
+                <input type="color" class="color-input-picker border-color-picker" value="${rgbToHex(initialBoxData.borderColor)}">
+            </div>
+            <div class="option-item-group">
+                <label class="option-label">Bord.Style:</label>
+                <select class="style-select border-style-select">
+                    <option value="solid">Solid</option>
+                    <option value="dashed">Dashed</option>
+                    <option value="dotted">Dotted</option>
+                </select>
+            </div>
+            <div class="option-item-group">
+                <label class="option-label">Bord.Width:</label>
+                <input type="number" class="number-input-spinner border-width-input" value="${parseFloat(initialBoxData.borderWidth) || 2}" min="1" max="10">
+            </div>
+            ${data.type !== 'questions' ? `
+            <div class="option-item-group">
+                <label class="option-label">Corner R.:</label>
+                <input type="range" class="corner-radius-slider" min="0" max="25" value="${parseFloat(initialBoxData.borderRadius) || 5}">
+            </div>` : ''} <!-- Disable radius for diamond questions box -->
+            <hr style="width:100%; border:0; border-top:1px solid var(--border-color-light); margin:5px 0;">
+            <button class="style-toggle-button font-bold-toggle"><i class="fas fa-bold"></i> Bold</button>
+            <button class="style-toggle-button font-italic-toggle"><i class="fas fa-italic"></i> Italic</button>
+            <div class="option-item-group">
+              <label class="option-label">Size:</label>
+              <select class="font-size-select">
+                <!-- Options populated by JS -->
+              </select>
+            </div>
+            <div class="option-item-group">
+              <label class="option-label">Responsible:</label>
+              <select class="font-size-select">
+              </select>
+            </div>
+            <button class="style-toggle-button toggle-lock-button"><i class="fas fa-lock"></i> Lock Box</button>
+            <button class="delete-box-button"><i class="fas fa-trash-alt"></i> Delete Box</button>
+          </div>
+      `;
+      optionsContainer.innerHTML = optionsMenuHTML;
+      canvasContent.appendChild(optionsContainer);
+      detachedOptionsContainers.set(newBox.id, optionsContainer); // Store the reference
+
+      // Set initial state for new controls
+      const borderRadiusSlider = optionsContainer.querySelector(".corner-radius-slider");
+      if (borderRadiusSlider) {
+        borderRadiusSlider.value = parseFloat(initialBoxData.borderRadius) || 5;
+      }
+      const borderStyleSelect = optionsContainer.querySelector(".border-style-select");
+      if (borderStyleSelect) {
+        borderStyleSelect.value = initialBoxData.borderStyle;
+      }
+      const borderWidthInput = optionsContainer.querySelector(".border-width-input");
+      if (borderWidthInput) {
+        borderWidthInput.value = parseFloat(initialBoxData.borderWidth);
+      }
+      const initialToggleLockButton = optionsContainer.querySelector(".toggle-lock-button");
+      if (initialToggleLockButton) {
+        initialToggleLockButton.classList.toggle('active', initialBoxData.locked);
+        newBox.classList.toggle('locked-box', initialBoxData.locked);
+      }
+
+
+      // Draggable functionality
+      let isDragging = false;
+      let offsetX, offsetY;
+      let initialBoxX, initialBoxY; // Store initial position for change detection
+      let resizeObserverInstance; // Renamed to avoid global conflict if multiple boxes had observers
+
+      const setupDragListeners = (boxElement) => {
+        boxElement.addEventListener("mousedown", (e) => {
+          const boxData = flowchartBoxes.get(boxElement.id);
+          if (boxData && boxData.locked) {
+            e.preventDefault(); // Prevent interaction if locked
+            return;
+          }
+
+          // Prevent dragging if clicking on the options icon or menu
+          if (e.target.closest(".box-options-container") || connectionMode) {
+            if (connectionMode) {
+              return; // If in connection mode, do not drag boxes
+            }
+            if (e.target.closest(".three-dots-icon") || e.target.closest(".options-dropdown-menu")) {
+              return; // Do not drag the box, let the menu handle click
+            }
+          }
+          // Prevent drag if customText box and inside editable content
+          if (boxElement.classList.contains('box-type-customText') && e.target.closest('.box-editable-content')) {
+            return;
+          }
+
+          isDragging = true;
+          boxElement.style.cursor = "grabbing";
+          offsetX = e.clientX - boxElement.getBoundingClientRect().left;
+          offsetY = e.clientY - boxElement.getBoundingClientRect().top;
+          boxElement.style.zIndex = 100; // Bring to front
+
+          // Store initial position
+          initialBoxX = parseFloat(boxElement.style.left);
+          initialBoxY = parseFloat(boxElement.style.top);
+
+          hideAllOptionsMenus(); // Hide any open menus when dragging starts
+        });
+      };
+
+      const setupResizeObserver = (boxElement, optionsContainerElement) => {
+        if (resizeObserverInstance) resizeObserverInstance.disconnect(); // Disconnect old observer if exists
+        resizeObserverInstance = new ResizeObserver(entries => {
+          for (let entry of entries) {
+            const boxElement = entry.target;
+            const boxData = flowchartBoxes.get(boxElement.id);
+            const oldWidth = boxData.width;
+            const oldHeight = boxData.height;
+
+            if (boxData) {
+              boxData.width = boxElement.offsetWidth;
+              boxData.height = boxElement.offsetHeight;
+              connections.forEach(conn => conn.line.position());
+              positionOptionsMenu(boxElement, optionsContainerElement); // Update options menu position
+
+              // Mark as unsaved if size changed significantly
+              if (Math.abs(boxData.width - oldWidth) > 1 || Math.abs(boxData.height - oldHeight) > 1) {
+                markAsUnsaved();
+              }
+            }
+          }
+        });
+        const boxData = flowchartBoxes.get(newBox.id);
+        if (!boxData.locked) { // Only observe if not locked
+          resizeObserverInstance.observe(newBox);
+          newBox.style.resize = 'both'; // Enable resize handle visually
+          newBox.style.cursor = 'grab'; // Reset cursor
+        } else {
+          newBox.style.resize = 'none'; // Disable resize handle
+          newBox.style.cursor = 'default';
+        }
+      }
+
+      setupDragListeners(newBox); // Apply draggable listeners
+      setupResizeObserver(newBox, optionsContainer); // Setup initial resize observer
+
+
+      canvasContent.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+
+        // Don't drag if the box is locked (redundant with mousedown check, but good for robustness)
+        const currentBoxData = flowchartBoxes.get(newBox.id);
+        if (currentBoxData && currentBoxData.locked) {
+          isDragging = false; // Stop dragging if it became locked mid-drag
+          return;
+        }
+
+        const canvasRect = canvasContent.getBoundingClientRect();
+        let newX = (e.clientX - canvasRect.left - offsetX) / currentScale;
+        let newY = (e.clientY - canvasRect.top - offsetY) / currentScale;
+
+        // Apply grid snap
+        const snapSize = currentMapSettings.gridSize; // Snap to full grid size
+        newX = Math.round(newX / snapSize) * snapSize;
+        newY = Math.round(newY / snapSize) * snapSize;
+
+
+        newBox.style.left = newX + "px";
+        newBox.style.top = newY + "px";
+
+        // Update stored position
+        const boxData = flowchartBoxes.get(newBox.id);
+        if (boxData) {
+          boxData.x = newX;
+          boxData.y = newY;
+        }
+
+        connections.forEach(conn => conn.line.position()); // Update all connected lines
+        positionOptionsMenu(newBox, optionsContainer); // Update options menu position
+      });
+      canvasContent.addEventListener("mouseup", () => {
+        if (isDragging) {
+          isDragging = false;
+          newBox.style.zIndex = 1; // Reset z-index
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (!(boxData && boxData.locked)) { // Only reset cursor if not locked
+            newBox.style.cursor = "grab";
+          }
+          // Check if position actually changed significantly
+          const finalBoxX = parseFloat(newBox.style.left);
+          const finalBoxY = parseFloat(newBox.style.top);
+          if (Math.abs(finalBoxX - initialBoxX) > 1 || Math.abs(finalBoxY - initialBoxY) > 1) {
+            markAsUnsaved(); // Mark as unsaved if box moved
+          }
+        }
+      });
+
+      // Options menu visibility logic (detached)
+      let hideTimeout;
+      const threeDotsIcon = optionsContainer.querySelector(".three-dots-icon");
+      const boxOptionsMenu = optionsContainer.querySelector(".options-dropdown-menu");
+
+      const showOptionsMenu = () => {
+        clearTimeout(hideTimeout);
+        hideAllOptionsMenus(); // Close all others first
+        positionOptionsMenu(newBox, optionsContainer); // Ensure correct position
+        optionsContainer.classList.add('visible'); // Show container
+      };
+
+      const hideOptionsMenu = () => {
+        hideTimeout = setTimeout(() => {
+          optionsContainer.classList.remove('visible'); // Hide container
+          boxOptionsMenu.classList.remove('show-dropdown'); // Also hide dropdown
+        }, 200); // Small delay to allow mouse to move to the menu
+      };
+
+      const toggleOptionsMenuDropdown = (e) => {
+        e.stopPropagation(); // Prevent document click from immediately closing it
+        if (boxOptionsMenu.classList.contains('show-dropdown')) {
+          boxOptionsMenu.classList.remove('show-dropdown');
+        } else {
+          boxOptionsMenu.classList.add('show-dropdown');
+        }
+      };
+
+
+      newBox.addEventListener('mouseenter', showOptionsMenu);
+      newBox.addEventListener('mouseleave', hideOptionsMenu);
+      optionsContainer.addEventListener('mouseenter', showOptionsMenu); // Keep open if mouse enters container
+      optionsContainer.addEventListener('mouseleave', hideOptionsMenu);
+      threeDotsIcon.addEventListener('click', toggleOptionsMenuDropdown); // Toggle dropdown on icon click
+
+      // Close dropdown if clicking anywhere else on document
+      document.addEventListener('click', (e) => {
+        if (!optionsContainer.contains(e.target)) {
+          boxOptionsMenu.classList.remove('show-dropdown');
+        }
+      });
+
+
+      // --- Options menu controls functionality (re-attached to elements within detached optionsContainer) ---
+
+      // Background Color picker functionality
+      const bgColorInput = optionsContainer.querySelector(".bg-color-picker");
+      if (bgColorInput) {
+        bgColorInput.addEventListener("input", function (event) {
+          newBox.style.backgroundColor = event.target.value;
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.backgroundColor = event.target.value;
+            markAsUnsaved();
+          }
+        });
+      }
+
+      // Text Color picker functionality
+      const textColorInput = optionsContainer.querySelector(".text-color-picker");
+      if (textColorInput) {
+        textColorInput.addEventListener("input", function (event) {
+          contentElement.style.color = event.target.value;
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.textColor = event.target.value;
+            markAsUnsaved();
+          }
+        });
+      }
+
+      // NEW: Border Color picker functionality
+      const borderColorInput = optionsContainer.querySelector(".border-color-picker");
+      if (borderColorInput) {
+        borderColorInput.addEventListener("input", function (event) {
+          newBox.style.borderColor = event.target.value;
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.borderColor = event.target.value;
+            markAsUnsaved();
+          }
+        });
+      }
+
+      // NEW: Border Style select functionality
+      const borderStyleSelectBox = optionsContainer.querySelector(".border-style-select");
+      if (borderStyleSelectBox) {
+        borderStyleSelectBox.addEventListener("change", function (event) {
+          newBox.style.borderStyle = event.target.value;
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.borderStyle = event.target.value;
+            markAsUnsaved();
+          }
+        });
+        // Set initial value from data or default
+        borderStyleSelectBox.value = initialBoxData.borderStyle;
+      }
+
+      // NEW: Border Width input functionality
+      const borderWidthInputBox = optionsContainer.querySelector(".border-width-input");
+      if (borderWidthInputBox) {
+        borderWidthInputBox.addEventListener("input", function (event) {
+          let value = parseFloat(event.target.value);
+          if (isNaN(value) || value < 0) value = 0; // Prevent negative or non-numeric
+          if (value > 10) value = 10; // Max border width
+          newBox.style.borderWidth = value + 'px';
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.borderWidth = newBox.style.borderWidth;
+            markAsUnsaved();
+          }
+        });
+        borderWidthInputBox.value = parseFloat(initialBoxData.borderWidth);
+      }
+
+      // NEW: Corner Radius slider functionality
+      const cornerRadiusSlider = optionsContainer.querySelector(".corner-radius-slider");
+      if (cornerRadiusSlider) {
+        cornerRadiusSlider.addEventListener("input", function (event) {
+          const value = event.target.value + 'px';
+          newBox.style.borderRadius = value;
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.borderRadius = value;
+            markAsUnsaved();
+          }
+        });
+        cornerRadiusSlider.value = parseFloat(initialBoxData.borderRadius) || 5;
+      }
+
+
+      // Bold Toggle functionality
+      const boldToggle = optionsContainer.querySelector(".font-bold-toggle");
+      if (boldToggle) {
+        boldToggle.addEventListener("click", function () {
+          const currentWeight = contentElement.style.fontWeight;
+          const newWeight = currentWeight === 'bold' || currentWeight === '700' ? 'normal' : 'bold'; // Normalize values
+          contentElement.style.fontWeight = newWeight;
+          this.classList.toggle('active', newWeight === 'bold');
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.fontWeight = newWeight;
+            markAsUnsaved();
+          }
+        });
+        // Set initial active state if loaded
+        if (initialBoxData.fontWeight === 'bold' || initialBoxData.fontWeight === '700') {
+          boldToggle.classList.add('active');
+        }
+      }
+
+      // Italic Toggle functionality
+      const italicToggle = optionsContainer.querySelector(".font-italic-toggle");
+      if (italicToggle) {
+        italicToggle.addEventListener("click", function () {
+          const currentStyle = contentElement.style.fontStyle;
+          const newStyle = currentStyle === 'italic' ? 'normal' : 'italic';
+          contentElement.style.fontStyle = newStyle;
+          this.classList.toggle('active', newStyle === 'italic');
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.fontStyle = newStyle;
+            markAsUnsaved();
+          }
+        });
+        // Set initial active state if loaded
+        if (initialBoxData.fontStyle === 'italic') {
+          italicToggle.classList.add('active');
+        }
+      }
+
+      // Font Size Select functionality
+      const fontSizeSelect = optionsContainer.querySelector(".font-size-select");
+      if (fontSizeSelect) {
+        // Populate select with options
+        const sizes = {
+          'Small': '0.8em',
+          'Medium': '0.9em',
+          'Large': '1em',
+          'XL': '1.1em'
+        };
+        for (const [key, value] of Object.entries(sizes)) {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = key;
+          fontSizeSelect.appendChild(option);
+        }
+        // Set initial value
+        fontSizeSelect.value = initialBoxData.fontSize || '0.8em'; // Fallback to default small
+        fontSizeSelect.addEventListener("change", function (event) {
+          contentElement.style.fontSize = event.target.value;
+          const boxData = flowchartBoxes.get(newBox.id);
+          if (boxData) {
+            boxData.fontSize = event.target.value;
+            markAsUnsaved();
+          }
+        });
+      }
+
+      // NEW: Lock Box button functionality
+      const toggleLockButton = optionsContainer.querySelector(".toggle-lock-button");
+      if (toggleLockButton) {
+        toggleLockButton.addEventListener("click", function () {
+          const boxData = flowchartBoxes.get(newBox.id);
+          const isCurrentlyLocked = boxData.locked;
+          boxData.locked = !isCurrentlyLocked;
+          newBox.classList.toggle('locked-box', boxData.locked);
+          toggleLockButton.classList.toggle('active', boxData.locked);
+          setupResizeObserver(newBox, optionsContainer); // Re-evaluate resizeability and cursor
+          markAsUnsaved();
+          console.log(`Box ${newBox.id} locked status: ${boxData.locked}`);
+        });
+        toggleLockButton.classList.toggle('active', initialBoxData.locked); // Set initial state
+      }
+
+      // Delete box button functionality
+      const deleteButton = optionsContainer.querySelector(".delete-box-button");
+      if (deleteButton) {
+        deleteButton.addEventListener("click", function () {
+          displayConfirmBox("Are you sure you want to delete this box and all its connections?", () => {
+            deleteBox(newBox); // This function will also remove optionsContainer
+            markAsUnsaved(); // Mark as unsaved when box is deleted
+          });
+        });
+      }
+    } // Helper: Positions the detached options menu correctly
+    function positionOptionsMenu(boxElement, optionsContainer) {
+      // Calculate position relative to canvasContent, accounting for currentScale
+      const scaleFactor = currentScale;
+
+      // Position the options container over the top-right corner of the box
+      const iconWidth = 26; // Approx width of icon + padding
+      const iconHeight = 26; // Approx height of icon + padding
+
+      // Use newBox's calculated (scaled) left/top from its style and its offsetWidth/Height
+      const boxCurrentX = parseFloat(boxElement.style.left);
+      const boxCurrentY = parseFloat(boxElement.style.top);
+      const boxActualWidth = boxElement.offsetWidth;
+      const boxActualHeight = boxElement.offsetHeight;
+
+
+      optionsContainer.style.left = (boxCurrentX + boxActualWidth - iconWidth / 2) + 'px';
+      optionsContainer.style.top = (boxCurrentY - iconHeight / 2) + 'px';
+
+      optionsContainer.style.zIndex = 101; // Ensure it's above normal boxes
+    }
+
+    // Helper: Hides all currently visible options menus
+    function hideAllOptionsMenus() {
+      detachedOptionsContainers.forEach(container => {
+        container.classList.remove('visible');
+        container.querySelector('.options-dropdown-menu').classList.remove('show-dropdown');
+      });
+    }
+
+    // Helper: Converts an RGB color string to a Hex color string (NEW)
+    function rgbToHex(rgb) {
+      if (!rgb || typeof rgb !== 'string' || rgb.startsWith('#')) return rgb; // Already hex or invalid
+      // Handle common computed style values like "rgb(0, 0, 0)"
+      const parts = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+      if (!parts) return '#000000'; // Default to black if cannot parse
+      delete(parts[0]); // Remove full match
+      for (let i = 1; i <= 3; i++) {
+        parts[i] = parseInt(parts[i]).toString(16);
+        if (parts[i].length === 1) parts[i] = '0' + parts[i];
+      }
+      return '#' + parts.join('');
+    }
+
+    // Helper: delete box and its connections
+    function deleteBox(box) {
+      for (let i = connections.length - 1; i >= 0; i--) {
+        const conn = connections[i];
+        if (conn.start === box || conn.end === box) {
+          conn.line.remove();
+          connections.splice(i, 1);
+        }
+      }
+      flowchartBoxes.delete(box.id);
+      box.remove();
+      // Remove its detached options container
+      const optionsContainer = detachedOptionsContainers.get(box.id);
+      if (optionsContainer) {
+        optionsContainer.remove();
+        detachedOptionsContainers.delete(box.id);
+      }
+      markAsUnsaved(); // Mark as unsaved when box is deleted
+    }
+
+    // Helper: show a confirm dialog; if confirmed, run callback function
+    function displayConfirmBox(message, onConfirm) {
+      confirmModalTitle.textContent = "Confirm Action";
+      confirmModalMessage.textContent = message;
+      customConfirmModal.style.display = 'flex';
+
+      // Clear previous listeners
+      confirmOkButton.onclick = null;
+      confirmCancelButton.onclick = null;
+
+      confirmOkButton.onclick = function () {
+        onConfirm();
+        customConfirmModal.style.display = 'none';
+      };
+      confirmCancelButton.onclick = function () {
+        customConfirmModal.style.display = 'none';
+      };
+    }
+
+    // Function to get mindmap data as JSON (EXTENDED FOR NEW FEATURES)
+    function getMindmapDataAsJson() {
+      const boxDataArray = Array.from(flowchartBoxes.values()).map(box => ({
+        id: box.id,
+        type: box.type,
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        content: box.content,
+        backgroundColor: box.backgroundColor,
+        textColor: box.textColor,
+        fontWeight: box.fontWeight,
+        fontStyle: box.fontStyle,
+        fontSize: box.fontSize,
+        // NEW Box properties
+        borderStyle: box.borderStyle,
+        borderWidth: box.borderWidth,
+        borderColor: box.borderColor,
+        borderRadius: box.borderRadius,
+        locked: box.locked,
+      }));
+      const connectionDataArray = connections.map(conn => ({
+        startId: conn.startId,
+        endId: conn.endId,
+        startSocket: conn.startSocket,
+        endSocket: conn.endSocket,
+        // NEW Connection properties
+        lineColor: conn.lineColor, // NEW line color property
+        lineStyle: conn.lineStyle,
+        lineThickness: conn.lineThickness,
+        startPlug: conn.startPlug,
+        endPlug: conn.endPlug,
+        pathType: conn.pathType,
+      }));
+      return {
+        mapSettings: currentMapSettings, // NEW Map-level settings
+        boxes: boxDataArray,
+        connections: connectionDataArray
+      };
+    }
+
+    // Function to render mindmap from JSON data (EXTENDED FOR NEW FEATURES)
+    function renderMindmapFromJson(jsonData) {
+      console.log("Attempting to render map from JSON:", jsonData);
+      // Clear existing map (this will also reset canvas settings)
+      clearCanvas();
+
+      if (!jsonData || typeof jsonData !== 'object') {
+        console.error("Invalid JSON data provided for rendering: Not an object.", jsonData);
+        showToast("Error loading map: Data is not a valid JSON object.");
+        return;
+      }
+
+      // Load map settings (NEW)
+      if (jsonData.mapSettings) {
+        currentMapSettings = {
+          gridColor: jsonData.mapSettings.gridColor || getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas-grid').trim(),
+          gridSize: jsonData.mapSettings.gridSize || 20
+        };
+        applyGridSettings();
+        // Update sidebar controls with loaded values
+        gridColorInput.value = currentMapSettings.gridColor;
+        gridSizeInput.value = currentMapSettings.gridSize;
+      } else {
+        // If no mapSettings exist in old maps, set to current default inputs for sidebar.
+        currentMapSettings.gridColor = gridColorInput.value;
+        currentMapSettings.gridSize = parseInt(gridSizeInput.value);
+        applyGridSettings();
+      }
+
+      if (Array.isArray(jsonData.boxes) && Array.isArray(jsonData.connections)) {
+        console.log("Detected map JSON structure. Creating boxes...");
+        jsonData.boxes.forEach(boxData => {
+          if (boxData.id && boxData.type && typeof boxData.x === 'number' && typeof boxData.y === 'number') {
+            createFlowchartBox(boxData);
+          } else {
+            console.warn("Skipping malformed box data:", boxData);
+          }
+        });
+        console.log("Creating connections...");
+        jsonData.connections.forEach(connData => {
+          const startBox = document.getElementById(connData.startId);
+          const endBox = document.getElementById(connData.endId);
+          if (startBox && endBox) {
+            // Reconstruct line options including new properties
+            const lineOptions = {
+              startSocket: connData.startSocket || "auto",
+              endSocket: connData.endSocket || "auto",
+              path: connData.pathType || "grid", // NEW: Path type
+              color: connData.lineColor || "#3498db", // NEW: Line Color (default to blue if not found)
+              size: connData.lineThickness || 2, // NEW: Line Thickness
+              startPlug: connData.startPlug || "arrow", // NEW: Start Plug Type
+              endPlug: connData.endPlug || "arrow", // NEW: End Plug Type
+            };
+
+            // NEW: Line Style (dash array) - ensure animation is true for dashed/dotted
+            if (connData.lineStyle === "dashed") {
+              lineOptions.dash = {
+                animation: true,
+                len: 10,
+                gap: 5
+              };
+            } else if (connData.lineStyle === "dotted") {
+              lineOptions.dash = {
+                animation: true,
+                len: 1,
+                gap: 3
+              };
+            } else { // "solid"
+              lineOptions.dash = false;
+            }
+
+            const line = new LeaderLine(startBox, endBox, {
+              ...lineOptions,
+              container: canvasContent // This should always be specified
+            });
+
+            connections.push({
+              line: line,
+              start: startBox,
+              end: endBox,
+              startId: connData.startId,
+              endId: connData.endId,
+              startSocket: connData.startSocket || "auto",
+              endSocket: connData.endSocket || "auto",
+              // Store NEW properties
+              lineColor: connData.lineColor || "#3498db", // Default for data consistency
+              lineStyle: connData.lineStyle || "solid",
+              lineThickness: connData.lineThickness || 2,
+              startPlug: connData.startPlug || "arrow",
+              endPlug: connData.endPlug || "arrow",
+              pathType: connData.pathType || "grid",
+            });
+          } else {
+            console.warn("Skipping connection due to missing start or end box:", connData);
+          }
+        });
+        markAsSaved(); // Mark as saved after loading a map
+      } else if (Array.isArray(jsonData.hierarchy)) { // This means it's likely an old hierarchical format.
+        console.warn("Detected old hierarchical JSON structure. This format is not fully supported and map rendering may be incomplete or incorrect due to missing element type information.");
+        showToast("Error loading map: This map was saved in an older format and cannot be fully loaded due to missing information. Please create and save maps using the current version.");
+      } else {
+        console.error("Unknown JSON structure for rendering:", jsonData);
+        showToast("Error loading map: The map data has an unrecognized format. It might be corrupted or from an incompatible version. Please check the console for details.");
+      }
+    }
+
+
+    document.addEventListener("click", function (e) {
+      // This is now primarily for closing dropdowns when clicking outside
+      const clickedOutsideOptions = !e.target.closest(".box-options-container") && !e.target.closest(".flowchart-box");
+      if (clickedOutsideOptions) {
+        hideAllOptionsMenus();
+      }
+    });
+
+    // This is still needed for canvas scroll/zoom affecting line positions
+    canvasViewport.addEventListener("scroll", () => {
+      connections.forEach(conn => conn.line.position());
+      // Also reposition visible options menus on scroll
+      detachedOptionsContainers.forEach((container, boxId) => {
+        const boxElement = document.getElementById(boxId);
+        if (boxElement && container.classList.contains('visible')) {
+          positionOptionsMenu(boxElement, container);
+        }
+      });
+    });
+
+    function applyCanvasZoom() {
+      canvasContent.style.transform = `scale(${currentScale})`;
+      connections.forEach(conn => {
+        conn.line.position();
+        if (conn.line.svg) {
+          // Adjust LeaderLine SVG for zoom so lines appear correct thickness
+          conn.line.svg.style.transform = `scale(${1 / currentScale})`;
+          conn.line.svg.style.transformOrigin = "0 0";
+        }
+      });
+      // Also reposition visible options menus on zoom
+      detachedOptionsContainers.forEach((container, boxId) => {
+        const boxElement = document.getElementById(boxId);
+        if (boxElement && container.classList.contains('visible')) {
+          positionOptionsMenu(boxElement, container);
+        }
+      });
+    }
+
+    document.getElementById("zoom-in-button").addEventListener("click", () => {
+      const oldScale = currentScale;
+      currentScale = Math.min(maxScale, currentScale + scaleStep);
+      if (oldScale !== currentScale) applyCanvasZoom();
+    });
+
+    document.getElementById("zoom-out-button").addEventListener("click", () => {
+      const oldScale = currentScale;
+      currentScale = Math.max(minScale, currentScale - scaleStep);
+      if (oldScale !== currentScale) applyCanvasZoom();
+    });
+
+    // NEW: Fit All Boxes button functionality
+    fitAllBoxesButton.addEventListener('click', () => {
+      if (flowchartBoxes.size === 0) {
+        showToast("No boxes on the canvas to fit.");
+        return;
+      }
+
+      let minX = Infinity,
+        minY = Infinity;
+      let maxX = -Infinity,
+        maxY = -Infinity;
+
+      flowchartBoxes.forEach(boxData => {
+        minX = Math.min(minX, boxData.x);
+        minY = Math.min(minY, boxData.y);
+        // Use stored unscaled width/height for bounding box calculation
+        maxX = Math.max(maxX, boxData.x + boxData.width);
+        maxY = Math.max(maxY, boxData.y + boxData.height);
+      });
+
+      // Add some padding around the elements
+      const padding = 50;
+      minX -= padding;
+      minY -= padding;
+      maxX += padding;
+      maxY += padding;
+
+      const contentWidth = maxX - minX;
+      const contentHeight = maxY - minY;
+
+      const viewportWidth = canvasViewport.clientWidth;
+      const viewportHeight = canvasViewport.clientHeight;
+
+      const scaleX = viewportWidth / contentWidth;
+      const scaleY = viewportHeight / contentHeight;
+      let newScale = Math.min(scaleX, scaleY);
+
+      // Clamp the new scale within allowed min/max range
+      newScale = Math.max(minScale, Math.min(maxScale, newScale));
+
+      currentScale = newScale;
+      applyCanvasZoom(); // Apply new scale immediately
+
+      // Calculate scroll positions to center the content
+      const targetScrollX = minX * newScale - (viewportWidth - contentWidth * newScale) / 2;
+      const targetScrollY = minY * newScale - (viewportHeight - contentHeight * newScale) / 2;
+
+      canvasViewport.scrollTo({
+        left: targetScrollX,
+        top: targetScrollY,
+        behavior: 'smooth'
+      });
+    });
+
+    toggleConnectionModeButton.addEventListener("click", function () {
+      connectionMode = !connectionMode;
+      if (connectionMode) {
+        this.innerText = "Exit Connection Mode";
+        this.classList.add("active-mode"); // Add class for styling
+        showToast("Connection Mode ON: Click on two boxes to create a connection."); // Using alert as per original
+      } else {
+        this.innerText = "Conn. Mode"; // Shorter text for compact UI
+        this.classList.remove("active-mode"); // Remove class for styling
+        firstBoxForConnection = null;
+        document.querySelectorAll(".flowchart-box").forEach(el => el.classList.remove("box-selected-highlight"));
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!connectionMode) return;
+      const target = e.target.closest(".flowchart-box");
+      if (target) {
+        if (flowchartBoxes.get(target.id).locked) { // Prevent connecting to locked boxes
+          showToast("Cannot connect to a locked box.");
+          return;
+        }
+
+        if (!firstBoxForConnection) {
+          firstBoxForConnection = target;
+          target.classList.add("box-selected-highlight");
+        } else if (firstBoxForConnection === target) {
+          showToast("Cannot connect a box to itself."); // Using alert as per original
+          firstBoxForConnection.classList.remove("box-selected-highlight");
+          firstBoxForConnection = null;
+        } else {
+          // Check if connection already exists
+          const connectionExists = connections.some(conn =>
+            (conn.startId === firstBoxForConnection.id && conn.endId === target.id) ||
+            (conn.startId === target.id && conn.endId === firstBoxForConnection.id)
+          );
+
+          if (connectionExists) {
+            showToast("Connection already exists between these two boxes."); // Using alert as per original
+          } else {
+            // Gather all new connection properties (NEW)
+            const lineOptions = {
+              startSocket: startSocketSelect.value,
+              endSocket: endSocketSelect.value,
+              path: pathTypeSelect.value,
+              color: lineColorPicker.value, // NEW: Get current color
+              size: parseFloat(lineThicknessInput.value),
+              startPlug: startPlugSelect.value,
+              endPlug: endPlugSelect.value,
+            };
+
+            const selectedLineStyle = lineStyleSelect.value;
+            if (selectedLineStyle === "dashed") {
+              lineOptions.dash = {
+                animation: true,
+                len: 10,
+                gap: 5
+              };
+            } else if (selectedLineStyle === "dotted") {
+              lineOptions.dash = {
+                animation: true,
+                len: 1,
+                gap: 3
+              };
+            } else { // "solid"
+              lineOptions.dash = false;
+            }
+
+            const line = new LeaderLine(firstBoxForConnection, target, {
+              ...lineOptions,
+              container: canvasContent // This is crucial for zoom/pan support
+            });
+            connections.push({
+              line: line,
+              start: firstBoxForConnection,
+              end: target,
+              startId: firstBoxForConnection.id,
+              endId: target.id,
+              // Store all current connection options for saving (NEW)
+              startSocket: lineOptions.startSocket,
+              endSocket: lineOptions.endSocket,
+              lineColor: lineOptions.color, // Store the chosen color
+              lineStyle: selectedLineStyle,
+              lineThickness: lineOptions.size,
+              startPlug: lineOptions.startPlug,
+              endPlug: lineOptions.endPlug,
+              pathType: lineOptions.path,
+            });
+            markAsUnsaved(); // Mark as unsaved when a new connection is made
+          }
+          firstBoxForConnection.classList.remove("box-selected-highlight");
+          firstBoxForConnection = null;
+        }
+        e.stopPropagation();
+      }
+    });
+
+    document.getElementById("update-connection").addEventListener("click", function () {
+      if (connections.length > 0) {
+        const lastConn = connections[connections.length - 1];
+
+        // Prepare new options
+        const newOptions = {
+          startSocket: startSocketSelect.value,
+          endSocket: endSocketSelect.value,
+          path: pathTypeSelect.value,
+          color: lineColorPicker.value, // NEW: Update with current color
+          size: parseFloat(lineThicknessInput.value),
+          startPlug: startPlugSelect.value,
+          endPlug: endPlugSelect.value,
+        };
+        const selectedLineStyle = lineStyleSelect.value;
+        if (selectedLineStyle === "dashed") {
+          newOptions.dash = {
+            animation: true,
+            len: 10,
+            gap: 5
+          };
+        } else if (selectedLineStyle === "dotted") {
+          newOptions.dash = {
+            animation: true,
+            len: 1,
+            gap: 3
+          };
+        } else { // "solid"
+          newOptions.dash = false;
+        }
+
+        lastConn.line.setOptions(newOptions);
+
+        // Update stored connection data (NEW properties)
+        lastConn.startSocket = newOptions.startSocket;
+        lastConn.endSocket = newOptions.endSocket;
+        lastConn.lineColor = newOptions.color; // Update stored color
+        lastConn.lineStyle = selectedLineStyle;
+        lastConn.lineThickness = newOptions.size;
+        lastConn.startPlug = newOptions.startPlug;
+        lastConn.endPlug = newOptions.endPlug;
+        lastConn.pathType = newOptions.path;
+
+        lastConn.line.position();
+        markAsUnsaved(); // Mark as unsaved when connection is updated
+        showToast("Last connection updated with current settings.");
+      } else {
+        showToast("No connections to update.");
+      }
+    });
+
+    document.getElementById("delete-connection").addEventListener("click", function () {
+      displayConfirmBox("Are you sure you want to delete the last connection?", () => {
+        if (connections.length > 0) {
+          const lastConn = connections.pop();
+          lastConn.line.remove();
+          markAsUnsaved(); // Mark as unsaved when connection is deleted
+          showToast("Last connection deleted.");
+        } else {
+          showToast("No connections to delete."); // Using alert as per original
+        }
+      });
+    });
+
+    // NEW: Clear All Connections button functionality
+    clearAllConnectionsButton.addEventListener('click', () => {
+      if (connections.length === 0) {
+        showToast("No connections on the canvas to clear.");
+        return;
+      }
+      displayConfirmBox("Are you sure you want to delete ALL connections?", () => {
+        connections.forEach(conn => conn.line.remove());
+        connections.length = 0; // Clear the array
+        markAsUnsaved();
+        showToast("All connections cleared.");
+      });
+    });
+
+
+    // ----- DRAG & DROP LOGIC ----- //
+    const dropdownTools = document.querySelectorAll(".dropdown-tool-item");
+    dropdownTools.forEach(tool => {
+      // The dragstart for dropdown-tool-item needs to be slightly modified
+      // because the value is now in the hidden native select.
+      const nativeSelect = tool.querySelector("select");
+
+      if (tool.dataset.type === "customText") { // Special case for new customText box
+        tool.setAttribute("draggable", "true"); // Always draggable, content defined on drop or via button
+        addNewCustomTextButton.addEventListener('click', () => {
+          const newBoxId = "box-" + Date.now();
+          const x = (canvasViewport.scrollLeft + canvasViewport.clientWidth / 2 - 100) / currentScale; // Center in viewport for new button adds
+          const y = (canvasViewport.scrollTop + canvasViewport.clientHeight / 2 - 40) / currentScale;
+
+          // Apply grid snap to button added items for consistency
+          const snapSize = currentMapSettings.gridSize;
+          const snappedX = Math.round(x / snapSize) * snapSize;
+          const snappedY = Math.round(y / snapSize) * snapSize;
+
+          createFlowchartBox({
+            id: newBoxId,
+            type: 'customText',
+            content: 'Double-click to edit text',
+            x: snappedX,
+            y: snappedY,
+            width: 200,
+            height: 80,
+            backgroundColor: 'var(--flowchart-box-customText-bg)',
+            borderColor: 'var(--flowchart-box-customText-border)',
+            borderStyle: 'dashed',
+            borderWidth: '2px',
+            borderRadius: '5px',
+            textColor: 'var(--text-dark)',
+            fontWeight: 'normal',
+            fontStyle: 'normal',
+            fontSize: '0.9em',
+            locked: false
+          });
+        });
+
+      } else if (nativeSelect) { // For Operations, Questions, Yes/No
+        // On change of the native (hidden) select, update draggable attribute
+        nativeSelect.addEventListener("change", function () {
+          tool.setAttribute("draggable", this.value.trim() !== "" ? "true" : "false");
+        });
+        // Set initial draggable state
+        tool.setAttribute("draggable", nativeSelect.value.trim() !== "" ? "true" : "false");
+      }
+
+
+      tool.addEventListener("dragstart", function (e) {
+        let dataObj = {
+          type: tool.getAttribute("data-type"),
+          content: ""
+        };
+
+        if (dataObj.type === "customText") { // New type doesn't depend on select
+          dataObj.content = 'Double-click to edit text'; // Default content for custom text
+        } else {
+          const nativeSelect = tool.querySelector("select");
+          if (nativeSelect) {
+            dataObj.content = nativeSelect.value;
+          }
+        }
+
+        if (!dataObj.content.trim() && dataObj.type !== "customText") { // Only prevent if content is empty and not customText
+          e.preventDefault();
+        } else {
+          e.dataTransfer.setData("text/plain", JSON.stringify(dataObj));
+        }
+      });
+    });
+
+    canvasContent.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+
+    canvasContent.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const dataString = e.dataTransfer.getData("text/plain");
+      let data;
+      try {
+        data = JSON.parse(dataString);
+      } catch (err) {
+        console.error("Error parsing dropped JSON data:", err);
+        return;
+      }
+
+      if (data.type) { // Data content can be empty for customText now
+
+        let bgColor = "var(--flowchart-box-default-bg)"; // default fallback from CSS variable
+        let borderColor = "var(--flowchart-box-default-border)";
+        let borderStyle = "solid";
+        let borderRadius = '5px';
+        let initialWidth = 150; // Default width
+        let initialHeight = 80; // Default height
+
+        if (data.type === "yesNo") {
+          initialWidth = 100;
+          initialHeight = 100; // Keep compact
+          if (data.content.toLowerCase() === "yes") {
+            bgColor = "var(--flowchart-box-yes-bg)"; // soft green from CSS variable
+            borderColor = "var(--flowchart-box-yes-border)";
+          } else if (data.content.toLowerCase() === "no") {
+            bgColor = "var(--flowchart-box-no-bg)"; // light red from CSS variable
+            borderColor = "var(--flowchart-box-no-border)";
+          }
+        } else if (data.type === "allOperations") {
+          bgColor = "var(--flowchart-box-operation-bg)"; // light purple from CSS variable
+          borderColor = "var(--flowchart-box-operation-border)";
+        } else if (data.type === "questions") {
+          initialWidth = 120; // Maintain diamond shape for now via CSS
+          initialHeight = 120;
+          bgColor = "var(--flowchart-box-question-bg)"; // light orange from CSS variable
+          borderColor = "var(--flowchart-box-question-border)";
+          borderRadius = '0px'; // Crucial for diamond shape consistency
+        } else if (data.type === "customText") { // NEW Custom Text box type
+          bgColor = "var(--flowchart-box-customText-bg)";
+          borderColor = "var(--flowchart-box-customText-border)";
+          borderStyle = 'dashed';
+          initialWidth = 200; // Slightly larger for text
+          initialHeight = 80;
+        }
+
+        const newBoxId = "box-" + Date.now();
+        const canvasRect = canvasContent.getBoundingClientRect(); // Bounding box of canvas-content-area in screen coordinates
+
+        // Calculate x, y position within the UNCALLED canvas-content-area
+        // e.clientX is mouse x on screen.
+        // canvasRect.left is left edge of content area on screen.
+        // canvasViewport.scrollLeft is the scrolled amount of the viewport (which scrolls *over* the canvas-content-area).
+        // Divide by currentScale to get the unscaled position in the canvas-content-area.
+        const x_unscaled = (e.clientX - canvasRect.left + canvasViewport.scrollLeft) / currentScale;
+        const y_unscaled = (e.clientY - canvasRect.top + canvasViewport.scrollTop) / currentScale;
+
+        // Apply grid snap for dropped items (NEW)
+        const snapSize = currentMapSettings.gridSize; // Snap to full grid for placement
+        const x = Math.round(x_unscaled / snapSize) * snapSize;
+        const y = Math.round(y_unscaled / snapSize) * snapSize;
+
+        createFlowchartBox({
+          id: newBoxId,
+          type: data.type,
+          content: data.content,
+          x: x,
+          y: y,
+          width: initialWidth, // Initial width/height for saving consistency
+          height: initialHeight,
+          backgroundColor: bgColor,
+          textColor: "var(--text-dark)",
+          fontWeight: 'normal',
+          fontStyle: 'normal',
+          fontSize: '0.8em',
+          borderStyle: borderStyle, // NEW
+          borderWidth: '2px', // NEW
+          borderColor: borderColor, // NEW
+          borderRadius: borderRadius, // NEW
+          locked: false, // NEW: default unlocked
+        });
+      }
+    });
+
+    // Handle "Create New Map" button click
+    document.getElementById("create-new-map-button").addEventListener("click", function () {
+      newMapNameInput.value = '';
+      newMapNameModal.style.display = 'flex';
+      // Do not show indicator yet, as creation is not yet complete (it appears after saving the new map name)
+    });
+
+    // Handle Save New Map Name (from modal)
+    saveNewMapNameButton.addEventListener('click', function () {
+      const mapName = newMapNameInput.value.trim();
+      if (mapName) {
+        // Capture the current map data *before* clearing the canvas
+        const currentMapData = getMindmapDataAsJson();
+        clearCanvas(); // Clear the canvas for a fresh start *after* capturing the data
+        currentMapId = null; // Ensure no old map ID is associated
+
+        const formData = {
+          "data": {
+            "Category_type": mapName,
+            "Json_data": JSON.stringify(currentMapData) // Use the captured data here
+          }
+        };
+
+        const config = {
+          appName: appName,
+          formName: "Operation_Category",
+          data: formData
+        };
+
+        ZOHO.CREATOR.API.addRecord(config).then(function (response) {
+          if (response.code === 3000) {
+            showToast("New map '" + mapName + "' saved successfully to Zoho Creator!");
+            console.log("New map added:", response);
+            window.refreshExistingMapsDropdown(); // Call through wrapped function
+            markAsSaved(); // Mark as saved after creating a new map
+          } else {
+            showToast("Error saving new map: " + response.message);
+            console.error("Error saving new map:", response);
+          }
+        }).catch(function (error) {
+          console.error("API call failed during add:", error);
+          showToast("Failed to save new map. Check console for network errors.");
+        });
+
+        newMapNameModal.style.display = 'none';
+      } else {
+        showToast("Map name cannot be empty.");
+      }
+    });
+
+    // Handle Cancel New Map Name
+    cancelNewMapNameButton.addEventListener('click', function () {
+      newMapNameModal.style.display = 'none';
+      // If a new map creation was cancelled, ensure indicator is off (if it wasn't already on from prior unsaved changes)
+      // This is a complex state. For simplicity, we just hide the modal. If there were unsaved changes *before* trying to create a new map, they should still be reflected by the indicator.
+    });
+
+
+    // Handle Save Current Map button click
+    document.getElementById("save-map-button").addEventListener("click", function () {
+      console.log("Saving current map...");
+      console.log("Current flowchartBoxes before saving:", Array.from(flowchartBoxes.values()));
+      console.log("Current connections before saving:", connections);
+      console.log("Current map settings:", currentMapSettings);
+
+
+      const mapData = getMindmapDataAsJson();
+      console.log("Generated JSON data to be saved:", mapData);
+
+      if (mapData.boxes.length === 0 && mapData.connections.length === 0 && currentMapId === null) {
+        showToast("Nothing to save. Please add elements to the canvas or load an existing map.");
+        return;
+      }
+
+      if (currentMapId) {
+        // Update existing record
+        const formData = {
+          "data": {
+            "Json_data": JSON.stringify(mapData)
+          }
+        };
+        const config = {
+          appName: appName,
+          reportName: "All_Operation_Categories",
+          id: currentMapId,
+          data: formData
+        };
+
+        ZOHO.CREATOR.API.updateRecord(config).then(function (response) {
+          if (response.code === 3000) {
+            showToast("Map updated successfully in Zoho Creator!");
+            console.log("Map updated:", response);
+            markAsSaved(); // Mark as saved after updating a map
+          } else {
+            showToast("Error updating map: " + response.message);
+            console.error("Error updating map:", response);
+          }
+        }).catch(function (error) {
+          console.error("API call failed during update:", error);
+          showToast("Failed to update map. Check console for network errors.");
+        });
+      } else {
+        // If no map is loaded (e.g., it's a new map, or an AI map just loaded), prompt to create a new one (via modal)
+        newMapNameInput.value = '';
+        newMapNameModal.style.display = 'flex';
+      }
+    });
+
+    // Handle Load Selected Map button click (for user-created maps)
+    document.getElementById("load-map-button").addEventListener("click", function () {
+      const selectedMapId = document.getElementById("existingMapsSelect").value;
+      if (selectedMapId) {
+        const config = {
+          appName: appName,
+          reportName: "All_Operation_Categories",
+          id: selectedMapId,
+        };
+
+        ZOHO.CREATOR.API.getRecordById(config).then(function (response) {
+          if (response.code === 3000 && response.data) {
+            const mapRecord = response.data;
+            if (mapRecord.Json_data) {
+              try {
+                const jsonData = JSON.parse(mapRecord.Json_data);
+                renderMindmapFromJson(jsonData);
+                currentMapId = selectedMapId; // Set currentMapId because it's a user-saved map
+                showToast("Map '" + (mapRecord.Category_type || "Map " + mapRecord.ID) + "' loaded successfully!");
+                markAsSaved(); // Mark as saved after loading a map
+              } catch (e) {
+                console.error("Error parsing JSON data from record:", e);
+                showToast("Error loading map: Invalid JSON data in the record.");
+              }
+            } else {
+              showToast("Selected map record has no JSON data.");
+            }
+          } else {
+            showToast("Error loading map: " + response.message);
+            console.error("Error loading map:", response);
+          }
+        }).catch(function (error) {
+          console.error("API call failed during load:", error);
+          showToast("Failed to load map. Check console for network errors.");
+        });
+      } else {
+        showToast("Please select an existing map to load.");
+      }
+    });
+
+    // NEW: Handle Load AI Map button click
+    // loadAIMapButton.addEventListener("click", function () {
+    //   const selectedAIMapId = aiMapsSelect.value;
+    //   if (selectedAIMapId) {
+    //     const config = {
+    //       appName: appName,
+    //       reportName: "Graph_With_AI_Report", // CORRECTED REPORT NAME HERE
+    //       id: selectedAIMapId,
+    //     };
+
+    //     ZOHO.CREATOR.API.getRecordById(config).then(function (response) {
+    //       if (response.code === 3000 && response.data) {
+    //         const mapRecord = response.data;
+    //         if (mapRecord.Responce) { // Use the 'Responce' field for JSON data
+    //           try {
+    //             const jsonData = JSON.parse(mapRecord.Responce);
+    //             renderMindmapFromJson(jsonData);
+    //             currentMapId = null; // IMPORTANT: Set currentMapId to null for AI maps
+    //             markAsUnsaved(); // Mark as unsaved because it's a new "derived" map
+    //             showToast("AI Map '" + (mapRecord.Request || "AI Map " + mapRecord.ID) + "' loaded successfully!");
+
+    //             // Optionally, clear/reset the "Load/Save Category" dropdown input
+    //             const existingMapsInput = document.getElementById("existingMapsSelect").previousElementSibling;
+    //             if (existingMapsInput) {
+    //               existingMapsInput.value = ''; // Clear its displayed text
+    //             }
+    //             document.getElementById("existingMapsSelect").value = ''; // Clear its selected value
+
+
+    //           } catch (e) {
+    //             console.error("Error parsing JSON data from AI record:", e);
+    //             showToast("Error loading AI map: Invalid JSON data in the 'Responce' field.");
+    //           }
+    //         } else {
+    //           showToast("Selected AI map record has no 'Responce' data.");
+    //         }
+    //       } else {
+    //         showToast("Error loading AI map: " + response.message);
+    //         console.error("Error loading AI map:", response);
+    //       }
+    //     }).catch(function (error) {
+    //       console.error("API call failed during AI map load:", error);
+    //       showToast("Failed to load AI map. Check console for network errors.");
+    //     });
+    //   } else {
+    //     showToast("Please select an AI map to load.");
+    //   }
+    // });
+
+
+    // Function to add new operation (modal logic)
+    addNewOperationButton.addEventListener('click', function () {
+      newOperationInput.value = '';
+      addOperationModal.style.display = 'flex';
+    });
+
+    saveNewOperationButton.addEventListener('click', function () {
+      const operationName = newOperationInput.value.trim();
+      console.log("Attempting to add new operation:", operationName);
+
+      if (operationName) {
+        const formData = {
+          "data": {
+            "Operation_Name": operationName // Use the correct field name
+          }
+        };
+        const config = {
+          appName: appName,
+          formName: "Operations_Master",
+          data: formData
+        };
+        console.log("Operation formData:", formData);
+        console.log("Operation config:", config);
+
+        ZOHO.CREATOR.API.addRecord(config).then(function (response) {
+          if (response.code === 3000) {
+            showToast("Operation '" + operationName + "' added successfully!");
+            console.log("New operation added:", response);
+            addOperationModal.style.display = 'none';
+            window.refreshOperationsDropdown(operationsCurrentPage); // Refresh dropdown after adding
+          } else {
+            showToast("Error adding operation: " + response.message);
+            console.error("Error adding operation:", response);
+          }
+        }).catch(function (error) {
+          console.error("API call failed during add operation:", error);
+          showToast("Failed to add operation. Check console for network errors.");
+        });
+      } else {
+        showToast("Operation name cannot be empty.");
+      }
+    });
+
+    cancelNewOperationButton.addEventListener('click', function () {
+      addOperationModal.style.display = 'none';
+    });
+
+
+    // Function to add new question (modal logic)
+    addNewQuestionButton.addEventListener('click', function () {
+      newQuestionInput.value = '';
+      addQuestionModal.style.display = 'flex';
+    });
+
+    saveNewQuestionButton.addEventListener('click', function () {
+      const questionText = newQuestionInput.value.trim();
+      if (questionText) {
+        const formData = {
+          "data": {
+            "Questions": questionText
+          }
+        };
+        const config = {
+          appName: appName,
+          formName: "Questions",
+          data: formData
+        };
+
+        ZOHO.CREATOR.API.addRecord(config).then(function (response) {
+          if (response.code === 3000) {
+            showToast("Question '" + questionText + "' added successfully!");
+            console.log("New question added:", response);
+            addQuestionModal.style.display = 'none';
+            window.refreshQuestionsDropdown(questionsCurrentPage); // Reload to refresh dropdown
+          } else {
+            showToast("Error adding question: " + response.message);
+            console.error("Error adding question:", response);
+          }
+        }).catch(function (error) {
+          console.error("API call failed during add question:", error);
+          showToast("Failed to add question. Check console for network errors.");
+        });
+      } else {
+        showToast("Question text cannot be empty.");
+      }
+    });
+
+    cancelNewQuestionButton.addEventListener('click', function () {
+      addQuestionModal.style.display = 'none';
+    });
+    ///////////////////
+    // ...existing code...
+///////////////////
+// ...existing code...
+document.getElementById('exportAsPngButton').addEventListener('click', function () {
+  const canvasArea = document.getElementById('canvas-content');
+  if (flowchartBoxes.size === 0) return showToast("Nothing on the canvas to export.");
+  const fname = prompt('Enter file name for PNG export:', 'Flowchart');
+  if (!fname) return;
+
+  showToast("Exporting with emoji arrows...", "info");
+  connections.forEach(conn => conn.line.hide('none'));
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const tempSvg = document.createElementNS(svgNS, "svg");
+  tempSvg.setAttribute("width", canvasArea.scrollWidth);
+  tempSvg.setAttribute("height", canvasArea.scrollHeight);
+  tempSvg.style.position = "absolute";
+  tempSvg.style.left = "0";
+  tempSvg.style.top = "0";
+  tempSvg.style.pointerEvents = "none";
+  tempSvg.style.zIndex = "10";
+  canvasArea.appendChild(tempSvg);
+
+  function edgeOfBox(box, targetX, targetY) {
+    const cx = box.offsetLeft + box.offsetWidth / 2;
+    const cy = box.offsetTop + box.offsetHeight / 2;
+    const angle = Math.atan2(targetY - cy, targetX - cx);
+    const dx = (box.offsetWidth / 2) * Math.cos(angle);
+    const dy = (box.offsetHeight / 2) * Math.sin(angle);
+    return { x: cx + dx, y: cy + dy };
+  }
+
+  function generateArrowPath(start, end, pathType) {
+    if (pathType === "fluid" || pathType === "arc") {
+      const midX = (start.x + end.x) / 2;
+      const midY = (start.y + end.y) / 2;
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const flex = (pathType === "arc") ? 0.6 : 0.3;
+      const offsetX = dy * flex;
+      const offsetY = -dx * flex;
+      const cx1 = midX + offsetX;
+      const cy1 = midY + offsetY;
+      const cx2 = midX - offsetX;
+      const cy2 = midY - offsetY;
+      return `M${start.x},${start.y} C${cx1},${cy1} ${cx2},${cy2} ${end.x},${end.y}`;
+    } else { // "grid" or "straight"
+      return `M${start.x},${start.y} L${end.x},${end.y}`;
+    }
+  }
+
+  function drawArrowEmoji(svg, arrowTipPoint, tangentPoint, emoji = "➤", fontSize = 20, color = "#000") {
+    const angle = Math.atan2(arrowTipPoint.y - tangentPoint.y, arrowTipPoint.x - tangentPoint.x);
+
+    const text = document.createElementNS(svgNS, "text");
+    text.textContent = emoji;
+
+    // Approximate distance from the emoji's visual center to its tip.
+    // This value, combined with ARROW_TIP_OFFSET_FROM_BOX, ensures no overlap.
+    const emojiTipToCenterDist = fontSize / 2;
+   
+    // Calculate the actual center point for the emoji text element
+    // by moving it back from the arrowTipPoint along the arrow's direction.
+    const centerX = arrowTipPoint.x - Math.cos(angle) * emojiTipToCenterDist;
+    const centerY = arrowTipPoint.y - Math.sin(angle) * emojiTipToCenterDist;
+
+    text.setAttribute("x", centerX);
+    text.setAttribute("y", centerY);
+
+    text.setAttribute("font-size", fontSize);
+    text.setAttribute("fill", color);
+    text.setAttribute("text-anchor", "middle"); // Center horizontally
+    text.setAttribute("dominant-baseline", "middle"); // Center vertically
+   
+    // Rotate around the calculated center point
+    text.setAttribute("transform", `rotate(${(angle * 180) / Math.PI}, ${centerX}, ${centerY})`);
+    svg.appendChild(text);
+  }
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  flowchartBoxes.forEach(box => {
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.width);
+    maxY = Math.max(maxY, box.y + box.height);
+  });
+
+  const padding = 60;
+  minX -= padding;
+  minY -= padding;
+  maxX += padding;
+  maxY += padding;
+  const exportWidth = maxX - minX;
+  const exportHeight = maxY - minY;
+
+  // --- Start of modified logic for arrow precision ---
+  const ARROW_EMOJI_FONT_SIZE = 20;
+  // Approximate visual length of the emoji character itself (e.g., '➤' at 20px font size)
+  const ARROW_EMOJI_VISUAL_LENGTH = 20;
+  // This is the crucial buffer to ensure the arrow tip does not enter the box.
+  const ARROW_TIP_OFFSET_FROM_BOX = 4; // Pixels to move arrow tip away from the box edge
+
+  connections.forEach(conn => {
+    const startCenter = conn.start.offsetLeft + conn.start.offsetWidth / 2;
+    const startMiddle = conn.start.offsetTop + conn.start.offsetHeight / 2;
+    const endCenter = conn.end.offsetLeft + conn.end.offsetWidth / 2;
+    const endMiddle = conn.end.offsetTop + conn.end.offsetHeight / 2;
+
+    const start = edgeOfBox(conn.start, endCenter, endMiddle);
+    const end = edgeOfBox(conn.end, startCenter, startMiddle); // Original intended end point at the box edge
+    const pathType = conn.pathType || "grid";
+    const color = conn.lineColor || "#000";
+    const thickness = conn.lineThickness || 2;
+    const lineStyle = conn.lineStyle || "solid";
+
+    // 1. Create a temporary path element to measure the full path length and points
+    const tempPath = document.createElementNS(svgNS, "path");
+    tempPath.setAttribute("d", generateArrowPath(start, end, pathType));
+    // It must be appended to the DOM for getTotalLength() to work reliably
+    tempSvg.appendChild(tempPath);
+
+    const pathLength = tempPath.getTotalLength();
+
+    let lineActualEndPoint;  // Where the line visually ends
+    let arrowTipPoint;       // Where the tip of the emoji arrow is placed
+    let arrowTangentPoint;   // A point just before arrowTipPoint for angle calculation
+
+    // Define the total length to be "cut off" from the line to accommodate the arrow and its buffer.
+    const totalArrowCutoffLength = ARROW_EMOJI_VISUAL_LENGTH + ARROW_TIP_OFFSET_FROM_BOX;
+    const MIN_LINE_SEGMENT_LENGTH = 5; // Minimum length for the straight line part before the arrow
+
+    // Check if the path is long enough to draw both the line and the arrow with buffer
+    if (pathLength < totalArrowCutoffLength + MIN_LINE_SEGMENT_LENGTH) {
+        // Path is too short for a well-defined arrow.
+        // Draw the line all the way to the box edge, and skip drawing the emoji arrow
+        // to prevent visual artifacts (e.g., arrow overlapping in tight spaces).
+        lineActualEndPoint = tempPath.getPointAtLength(pathLength); // Line goes all the way to the box edge
+        // No arrow will be drawn in this scenario.
+        // Set points to avoid errors in unused variables, though they won't be used for drawing arrow
+        arrowTipPoint = lineActualEndPoint;
+        arrowTangentPoint = tempPath.getPointAtLength(Math.max(0, pathLength - 1)); // Just for safety
+    } else {
+        // Calculate the point where the arrow's tip should be placed:
+        // This is `ARROW_TIP_OFFSET_FROM_BOX` distance *before* the box's edge along the path.
+        arrowTipPoint = tempPath.getPointAtLength(pathLength - ARROW_TIP_OFFSET_FROM_BOX);
+
+        // Calculate the point for the line's end:
+        // This is `ARROW_EMOJI_VISUAL_LENGTH` distance *before* the `arrowTipPoint`.
+        lineActualEndPoint = tempPath.getPointAtLength(pathLength - totalArrowCutoffLength);
+
+        // Calculate a point slightly before `arrowTipPoint` to get the correct tangent for rotation.
+        // Use a small distance (e.g., 5px) back from `arrowTipPoint`.
+        arrowTangentPoint = tempPath.getPointAtLength(pathLength - ARROW_TIP_OFFSET_FROM_BOX - 5);
+    }
+
+    // Remove the temporary path after getting all necessary info
+    tempPath.remove();
+
+    // 2. Create the actual line path, truncated to `lineActualEndPoint`
+    const finalLinePathData = generateArrowPath(start, lineActualEndPoint, pathType);
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", finalLinePathData);
+    path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", thickness);
+    path.setAttribute("fill", "none");
+    if (lineStyle === "dashed") path.setAttribute("stroke-dasharray", "10, 5");
+    if (lineStyle === "dotted") path.setAttribute("stroke-dasharray", "2, 3");
+    tempSvg.appendChild(path);
+
+    // 3. Draw the emoji arrow using the calculated points for its placement and orientation
+    // Only draw arrow if the path was long enough to allow for it and its buffer
+    if (pathLength >= totalArrowCutoffLength + MIN_LINE_SEGMENT_LENGTH) {
+        drawArrowEmoji(tempSvg, arrowTipPoint, arrowTangentPoint, "➤", ARROW_EMOJI_FONT_SIZE, color);
+    }
+  });
+  // --- End of modified logic for arrow precision ---
+
+  setTimeout(() => {
+    html2canvas(canvasArea, {
+      backgroundColor: '#FDFEFE',
+      width: exportWidth,
+      height: exportHeight,
+      x: minX,
+      y: minY,
+      scale: 2 // Use a higher scale for better resolution export
+    }).then(canvas => {
+      const link = document.createElement("a");
+      link.download = fname.endsWith(".png") ? fname : fname + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Export complete!", "success");
+    }).catch(err => {
+      console.error("Export error:", err);
+      showToast("Export failed. See console.", "error");
+    }).finally(() => {
+      tempSvg.remove();
+      connections.forEach(conn => conn.line.show());
+    });
+  }, 200);
+});
+
+// ...existing code...
+// ...existing code...
+// Toast notification function
+function showToast(message, type = "info") {
+  const icons = {
+    success: '<i class="fas fa-check-circle toast-icon" style="color: var(--success);"></i>',
+    error: '<i class="fas fa-times-circle toast-icon" style="color: var(--danger);"></i>',
+    info: '<i class="fas fa-info-circle toast-icon" style="color: var(--brand-primary);"></i>'
+  };
+
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+
+  const toast = document.createElement('div');
+  toast.className = `toast-message ${type}`;
+  toast.innerHTML = `${icons[type] || ''}<span>${message}</span>`;
+
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+
+function confirmUnsavedExit() {
+  if (hasUnsavedChanges) {
+    // Show a styled modal instead of browser confirm
+    showToast("⚠️ You have unsaved changes. Please save before leaving.", "error");
+    return false;
+  }
+  return true;
+}
+
+// 🔹 Catch browser refresh or tab close
+window.addEventListener('beforeunload', function (e) {
+  if (!confirmUnsavedExit()) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// 🔹 Catch internal navigation buttons
+// ['load-map-button', 'load-ai-map-button', 'create-new-map-button'].forEach(id => {
+//   const el = document.getElementById(id);
+//   if (el) {
+//     el.addEventListener('click', function (e) {
+//       if (!confirmUnsavedExit()) {
+//         e.preventDefault();
+//       }
+//     });
+//   }
+// });
+
+  </script>
+  <!-- ...existing code... -->
+
+<!-- Add this just before </body> -->
+<div id="aiQuestionLoadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(255,255,255,0.7); z-index:9999; align-items:center; justify-content:center;">
+  <div style="padding:30px 40px; background:white; border-radius:10px; box-shadow:0 2px 12px rgba(0,0,0,0.15); display:flex; flex-direction:column; align-items:center;">
+    <div class="spinner" style="border:4px solid #f3f3f3; border-top:4px solid #f5be64; border-radius:50%; width:36px; height:36px; animation:spin 1s linear infinite;"></div>
+    <div style="margin-top:16px; color:#f5be64; font-weight:600;">Generating AI Map...</div>
+  </div>
+</div>
+<style>
+@keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+</style>
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- CSS Styling -->
+<style>
+#toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.toast-message {
+  min-width: 240px;
+  max-width: 380px;
+  background: #fff;
+  color: #34495E;
+  padding: 16px 24px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(-20px);
+  animation: toast-in 0.4s forwards, toast-out 0.4s 2.6s forwards;
+  pointer-events: auto;
+}
+
+.toast-message.success {
+  border-left: 6px solid var(--success);
+}
+
+.toast-message.error {
+  border-left: 6px solid var(--danger);
+}
+
+.toast-message.info {
+  border-left: 6px solid var(--brand-primary);
+}
+
+.toast-icon {
+  font-size: 1.2em;
+  flex-shrink: 0;
+}
+
+@keyframes toast-in {
+  0% { opacity: 0; transform: translateY(-20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-out {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+</style>
+</body>
+</html>
